@@ -1,0 +1,382 @@
+[
+ {
+  "video": "main",
+  "beat": "welcome",
+  "text": "Welcome to Kidversity."
+ },
+ {
+  "video": "main",
+  "beat": "welcome-students",
+  "text": "Kidversity brings school learning into one place. Students learn and practise through lessons, experiments and games."
+ },
+ {
+  "video": "main",
+  "beat": "welcome-others",
+  "text": "Teachers set the work, follow every pupil's progress and keep families informed. And parents can see how their child is doing, and hear from school, without chasing anyone."
+ },
+ {
+  "video": "main",
+  "beat": "welcome-agenda",
+  "text": "In the next few minutes, you'll see how to get started, and how each of you will use Kidversity day to day."
+ },
+ {
+  "video": "main",
+  "beat": "browser",
+  "text": "Kidversity runs in your web browser, on a phone, tablet or computer. There's nothing to install. Just go to kidversity dot app."
+ },
+ {
+  "video": "main",
+  "beat": "account",
+  "text": "New here? Choose Create account, and enter your name, email and a password. Already have an account? Use Sign in."
+ },
+ {
+  "video": "main",
+  "beat": "setup-role",
+  "text": "Next comes a short setup. First, tell Kidversity who you are: a student, a teacher, a school leader or a parent. That decides which home you'll see."
+ },
+ {
+  "video": "main",
+  "beat": "setup-codes",
+  "text": "Two codes connect everyone. A teacher's class has a class code, and students type it in to join. A parent gets a family code, and their child types it in to link the two accounts. Both can be added later, too."
+ },
+ {
+  "video": "main",
+  "beat": "setup-homes",
+  "text": "Once setup is done, everyone lands on a home built for them. Let's look at each one."
+ },
+ {
+  "video": "main",
+  "beat": "student-home",
+  "text": "This is a student's home. At the top is the next step, along with their level, XP and daily streak."
+ },
+ {
+  "video": "main",
+  "beat": "student-today",
+  "text": "Under Today is the work the teacher has set, with due dates, so students always know what comes first. Tap Start to begin."
+ },
+ {
+  "video": "main",
+  "beat": "student-lesson",
+  "text": "Lessons open one at a time. Each one warms up words you already know, then you look, listen and practise, and finish with a short quest."
+ },
+ {
+  "video": "main",
+  "beat": "student-labs",
+  "text": "Practice holds short review rounds and Labs: experiments where you change one thing and watch what happens."
+ },
+ {
+  "video": "main",
+  "beat": "student-maths",
+  "text": "Mental maths has twenty levels. Get nine of twelve sums right, and the next level opens."
+ },
+ {
+  "video": "main",
+  "beat": "student-play",
+  "text": "Play is Rope Pull, a team game. Start a quick match, join a friend with a code, or challenge a classmate."
+ },
+ {
+  "video": "main",
+  "beat": "student-rope",
+  "text": "Every right answer pulls the rope towards your team."
+ },
+ {
+  "video": "main",
+  "beat": "student-me",
+  "text": "On Me, students see their class and progress, and link a parent by typing in the family code."
+ },
+ {
+  "video": "main",
+  "beat": "student-goals",
+  "text": "And My school goals shows the target the teacher has set in each subject, next to the latest school score."
+ },
+ {
+  "video": "main",
+  "beat": "teacher-home",
+  "text": "Teachers start with a summary of the day: the class join code, who learned this week, and how much work is in. Needs attention names the pupils to check on, and why."
+ },
+ {
+  "video": "main",
+  "beat": "teacher-assign",
+  "text": "To set work, open Assign. Choose a Mandarin lesson or a maths level, and add a due date if you like. It appears first on every student's home."
+ },
+ {
+  "video": "main",
+  "beat": "teacher-live",
+  "text": "Live runs a timed quiz in class. Start a ready-made check, or write your own questions. Students get a banner and join straight away."
+ },
+ {
+  "video": "main",
+  "beat": "teacher-results",
+  "text": "Results is where goals live. For every pupil, it shows the latest official score against your target in each subject, and flags who needs support."
+ },
+ {
+  "video": "main",
+  "beat": "teacher-profile",
+  "text": "Open a profile to set targets and add scores. Kidversity shows where the pupil started, how much they've grown, and how far they are from the goal."
+ },
+ {
+  "video": "main",
+  "beat": "teacher-support",
+  "text": "Below that, plan support actions: what will happen, who's doing it, and by when. Choose whether the family can see it, then mark it done with the outcome."
+ },
+ {
+  "video": "main",
+  "beat": "teacher-upload",
+  "text": "After a test, upload the whole class at once. Download the template, fill it in Excel or Google Sheets, and upload it. Kidversity checks every row before anything is saved."
+ },
+ {
+  "video": "main",
+  "beat": "teacher-messages",
+  "text": "Then there's the Communication Book. Send an announcement to the whole class, or a private update to one family, and ask parents to acknowledge it."
+ },
+ {
+  "video": "main",
+  "beat": "teacher-receipts",
+  "text": "Open any message to see exactly who has viewed it and who has acknowledged it, and to read their replies."
+ },
+ {
+  "video": "main",
+  "beat": "parent-family",
+  "text": "Parents start on their Family page. It shows each child's streak, time spent learning, and where they are in every subject. With more than one child, just switch between them."
+ },
+ {
+  "video": "main",
+  "beat": "parent-goals",
+  "text": "Goals and school results shows the targets the teacher has set, the latest school scores, and the support the school has shared."
+ },
+ {
+  "video": "main",
+  "beat": "parent-messages",
+  "text": "Messages from school arrive here. When a teacher asks, tap Acknowledge so they know you've read it."
+ },
+ {
+  "video": "main",
+  "beat": "parent-reply",
+  "text": "You can also reply with a question. Only the teacher sees your reply."
+ },
+ {
+  "video": "main",
+  "beat": "together-codes",
+  "text": "Here's how it all fits together. The class code links students to their teacher. The family code links parents to their child."
+ },
+ {
+  "video": "main",
+  "beat": "together-work",
+  "text": "Work the teacher sets appears for students, and their progress flows back."
+ },
+ {
+  "video": "main",
+  "beat": "together-goals",
+  "text": "Targets and school scores are shared with the student and their parents."
+ },
+ {
+  "video": "main",
+  "beat": "together-messages",
+  "text": "Messages go to families, and their acknowledgements and replies come back to the teacher."
+ },
+ {
+  "video": "main",
+  "beat": "close-value",
+  "text": "That's Kidversity: learning that feels like play, a clear view for teachers, and parents kept in the loop."
+ },
+ {
+  "video": "main",
+  "beat": "close-start",
+  "text": "Visit kidversity dot app to create your account. And if your school uses Kidversity, ask your teacher for your class code."
+ },
+ {
+  "video": "student",
+  "beat": "hello",
+  "text": "Hi! Here's a quick guide to Kidversity for students: how to join your class, and how to find your way around."
+ },
+ {
+  "video": "student",
+  "beat": "browser",
+  "text": "Kidversity runs in your web browser, on a phone, tablet or computer. There's nothing to install. Just go to kidversity dot app."
+ },
+ {
+  "video": "student",
+  "beat": "account",
+  "text": "New here? Choose Create account, and enter your name, email and a password. Already have an account? Use Sign in."
+ },
+ {
+  "video": "student",
+  "beat": "setup-student",
+  "text": "Then choose I'm a Student, pick your name and a profile icon, and type in the class code from your teacher. If your parent gave you a family code, type that in too."
+ },
+ {
+  "video": "student",
+  "beat": "setup-student-codes",
+  "text": "Don't have the codes yet? That's fine. You can add them later from your Me page."
+ },
+ {
+  "video": "student",
+  "beat": "student-home",
+  "text": "This is a student's home. At the top is the next step, along with their level, XP and daily streak."
+ },
+ {
+  "video": "student",
+  "beat": "student-today",
+  "text": "Under Today is the work the teacher has set, with due dates, so students always know what comes first. Tap Start to begin."
+ },
+ {
+  "video": "student",
+  "beat": "student-lesson",
+  "text": "Lessons open one at a time. Each one warms up words you already know, then you look, listen and practise, and finish with a short quest."
+ },
+ {
+  "video": "student",
+  "beat": "student-labs",
+  "text": "Practice holds short review rounds and Labs: experiments where you change one thing and watch what happens."
+ },
+ {
+  "video": "student",
+  "beat": "student-maths",
+  "text": "Mental maths has twenty levels. Get nine of twelve sums right, and the next level opens."
+ },
+ {
+  "video": "student",
+  "beat": "student-play",
+  "text": "Play is Rope Pull, a team game. Start a quick match, join a friend with a code, or challenge a classmate."
+ },
+ {
+  "video": "student",
+  "beat": "student-rope",
+  "text": "Every right answer pulls the rope towards your team."
+ },
+ {
+  "video": "student",
+  "beat": "student-me",
+  "text": "On Me, students see their class and progress, and link a parent by typing in the family code."
+ },
+ {
+  "video": "student",
+  "beat": "student-goals",
+  "text": "And My school goals shows the target the teacher has set in each subject, next to the latest school score."
+ },
+ {
+  "video": "student",
+  "beat": "student-close",
+  "text": "That's it. Check Today first, keep your streak going, and have fun. See you on Kidversity!"
+ },
+ {
+  "video": "teacher",
+  "beat": "hello",
+  "text": "This guide shows teachers how to set up a class on Kidversity, and how to use it to set work, track goals, and keep families informed."
+ },
+ {
+  "video": "teacher",
+  "beat": "browser",
+  "text": "Kidversity runs in your web browser, on a phone, tablet or computer. There's nothing to install. Just go to kidversity dot app."
+ },
+ {
+  "video": "teacher",
+  "beat": "account",
+  "text": "New here? Choose Create account, and enter your name, email and a password. Already have an account? Use Sign in."
+ },
+ {
+  "video": "teacher",
+  "beat": "setup-teacher",
+  "text": "Then choose I'm a Teacher. If your school gave you a staff code, type it in. Then name your first class, and Kidversity gives it a join code to share with your pupils."
+ },
+ {
+  "video": "teacher",
+  "beat": "teacher-home",
+  "text": "Teachers start with a summary of the day: the class join code, who learned this week, and how much work is in. Needs attention names the pupils to check on, and why."
+ },
+ {
+  "video": "teacher",
+  "beat": "teacher-progress",
+  "text": "Progress shows how the class is moving through their Kidversity lessons: who's rising, who's gone quiet, and the words the class keeps missing, so you know what to reteach."
+ },
+ {
+  "video": "teacher",
+  "beat": "teacher-assign",
+  "text": "To set work, open Assign. Choose a Mandarin lesson or a maths level, and add a due date if you like. It appears first on every student's home."
+ },
+ {
+  "video": "teacher",
+  "beat": "teacher-live",
+  "text": "Live runs a timed quiz in class. Start a ready-made check, or write your own questions. Students get a banner and join straight away."
+ },
+ {
+  "video": "teacher",
+  "beat": "teacher-results",
+  "text": "Results is where goals live. For every pupil, it shows the latest official score against your target in each subject, and flags who needs support."
+ },
+ {
+  "video": "teacher",
+  "beat": "teacher-profile",
+  "text": "Open a profile to set targets and add scores. Kidversity shows where the pupil started, how much they've grown, and how far they are from the goal."
+ },
+ {
+  "video": "teacher",
+  "beat": "teacher-support",
+  "text": "Below that, plan support actions: what will happen, who's doing it, and by when. Choose whether the family can see it, then mark it done with the outcome."
+ },
+ {
+  "video": "teacher",
+  "beat": "teacher-upload",
+  "text": "After a test, upload the whole class at once. Download the template, fill it in Excel or Google Sheets, and upload it. Kidversity checks every row before anything is saved."
+ },
+ {
+  "video": "teacher",
+  "beat": "teacher-messages",
+  "text": "Then there's the Communication Book. Send an announcement to the whole class, or a private update to one family, and ask parents to acknowledge it."
+ },
+ {
+  "video": "teacher",
+  "beat": "teacher-receipts",
+  "text": "Open any message to see exactly who has viewed it and who has acknowledged it, and to read their replies."
+ },
+ {
+  "video": "teacher",
+  "beat": "teacher-close",
+  "text": "Start by sharing your class code, set a target for each pupil, and let Kidversity keep track. Visit kidversity dot app to begin."
+ },
+ {
+  "video": "parent",
+  "beat": "hello",
+  "text": "This guide shows parents how to follow their child's learning on Kidversity, and how to hear from school."
+ },
+ {
+  "video": "parent",
+  "beat": "browser",
+  "text": "Kidversity runs in your web browser, on a phone, tablet or computer. There's nothing to install. Just go to kidversity dot app."
+ },
+ {
+  "video": "parent",
+  "beat": "account",
+  "text": "New here? Choose Create account, and enter your name, email and a password. Already have an account? Use Sign in."
+ },
+ {
+  "video": "parent",
+  "beat": "setup-parent",
+  "text": "Then choose I'm a Parent. Kidversity gives you a family code. Your child types it in on their Me page, and they appear on your Family page straight away."
+ },
+ {
+  "video": "parent",
+  "beat": "parent-family",
+  "text": "Parents start on their Family page. It shows each child's streak, time spent learning, and where they are in every subject. With more than one child, just switch between them."
+ },
+ {
+  "video": "parent",
+  "beat": "parent-goals",
+  "text": "Goals and school results shows the targets the teacher has set, the latest school scores, and the support the school has shared."
+ },
+ {
+  "video": "parent",
+  "beat": "parent-messages",
+  "text": "Messages from school arrive here. When a teacher asks, tap Acknowledge so they know you've read it."
+ },
+ {
+  "video": "parent",
+  "beat": "parent-reply",
+  "text": "You can also reply with a question. Only the teacher sees your reply."
+ },
+ {
+  "video": "parent",
+  "beat": "parent-close",
+  "text": "Check your Family page whenever you like. Kidversity keeps you in the loop. Visit kidversity dot app to begin."
+ }
+]

@@ -6,7 +6,13 @@
   "scripts": {
     "capture": "node capture/capture.mjs",
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts KidversityPromo out/kidversity-promo.mp4"
+    "render": "remotion render src/index.ts KidversityPromo out/kidversity-promo.mp4",
+    "tutorial:record": "node capture/tutorial.mjs",
+    "tutorial:sound": "node tools/tutorial-sound.mjs",
+    "tutorial:sync": "node tools/tutorial-sync.mjs",
+    "tutorial:voice": "powershell -ExecutionPolicy Bypass -File tools/tutorial-placeholder-voice.ps1 && node tools/tutorial-sync.mjs",
+    "tutorial:studio": "remotion studio src/index.ts",
+    "tutorial:render": "node tools/tutorial-render.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.543",

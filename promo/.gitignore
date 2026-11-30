@@ -2,3 +2,11 @@ node_modules/
 out/
 capture/debug/
 public/footage/*.webm
+# Tutorial videos: regenerable media (npm run tutorial:record / tutorial:sound / tutorial:voice)
+capture/frames/
+capture/stills/
+capture/record.log
+public/tutorial/clips/*.mp4
+public/tutorial/voice/**/*.wav
+public/tutorial/music/
+public/tutorial/sfx/
