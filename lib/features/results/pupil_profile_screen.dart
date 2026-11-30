@@ -12,6 +12,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/role_style.dart';
 import '../../widgets/error_boundary.dart';
 import '../../widgets/kv_ui.dart';
+import '../auth/password_dialogs.dart';
 
 /// One pupil's targets and official school results for this term, plus their
 /// learning on Kidversity. Teachers and school admins can edit; the pupil and
@@ -98,6 +99,14 @@ class _Header extends ConsumerWidget {
             label: 'Add a subject',
             onPressed: () =>
                 showAddSubjectDialog(context, ref, profile.studentId),
+          ),
+          HeroGhostButton(
+            label: 'Reset password',
+            onPressed: () => showResetPassword(
+              context,
+              userId: profile.studentId,
+              name: profile.displayName,
+            ),
           ),
           // Teachers can write privately to this pupil's family.
           if (ref.watch(teacherClassInfoProvider).value case final cls?)

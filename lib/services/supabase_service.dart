@@ -171,12 +171,35 @@ class SupabaseService {
     }
   }
 
-  Future<app_errors.Result<void>> resetPassword(String email) async {
+  /// Sets a temporary password for someone the signed-in person looks after
+  /// (a school admin's staff and students, a teacher's pupils, or anyone for
+  /// a platform admin). There is no email provider, so this replaces
+  /// "forgot password" emails: the temporary password is handed over in
+  /// person. Their other sessions are signed out.
+  Future<app_errors.Result<({String password, String name, String? email})>>
+  resetUserPassword(String userId) async {
     try {
-      await client.auth.resetPasswordForEmail(email.trim());
-      return app_errors.Result.success(null);
-    } on AuthException catch (error) {
-      return app_errors.Result.failure(_parseAuthError(error));
+      final raw = await client.rpc(
+        'reset_user_password',
+        params: {'p_user': userId},
+      );
+      final map = Map<String, dynamic>.from(raw as Map);
+      return app_errors.Result.success((
+        password: map['password'] as String,
+        name: (map['name'] as String?) ?? 'This person',
+        email: map['email'] as String?,
+      ));
+    } on PostgrestException catch (error) {
+      final m = error.message;
+      return app_errors.Result.failure(
+        m.contains('NOT_AUTHORIZED')
+            ? 'You can only reset passwords for people in your school or class.'
+            : m.contains('CANNOT_RESET_SELF')
+            ? 'Use Change password in your account menu for your own password.'
+            : m.contains('NOT_FOUND')
+            ? 'That account could not be found.'
+            : 'The password could not be reset. Please try again.',
+      );
     } catch (error, stack) {
       await app_errors.ErrorHandler.reportError(
         error,
@@ -184,7 +207,26 @@ class SupabaseService {
         context: 'Password reset error',
       );
       return app_errors.Result.failure(
-        'The password reset email could not be sent.',
+        'The password could not be reset. Please try again.',
+      );
+    }
+  }
+
+  /// Changes the signed-in person's own password.
+  Future<app_errors.Result<void>> changePassword(String newPassword) async {
+    try {
+      await client.auth.updateUser(UserAttributes(password: newPassword));
+      return app_errors.Result.success(null);
+    } on AuthException catch (error) {
+      return app_errors.Result.failure(_parseAuthError(error));
+    } catch (error, stack) {
+      await app_errors.ErrorHandler.reportError(
+        error,
+        stack,
+        context: 'Change password error',
+      );
+      return app_errors.Result.failure(
+        'Your password could not be changed. Please try again.',
       );
     }
   }

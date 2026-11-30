@@ -15,6 +15,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/role_style.dart';
 import '../../widgets/error_boundary.dart';
 import '../../widgets/kv_ui.dart';
+import '../auth/password_dialogs.dart';
 
 const _publicOrigin = 'https://kidversity.vercel.app';
 
@@ -489,6 +490,11 @@ class _StaffList extends ConsumerWidget {
                     onSelected: (value) => switch (value) {
                       'admin' => _setRole(context, ref, staff[i], 'admin'),
                       'teacher' => _setRole(context, ref, staff[i], 'teacher'),
+                      'password' => showResetPassword(
+                        context,
+                        userId: staff[i].userId,
+                        name: staff[i].displayName,
+                      ),
                       _ => _remove(context, ref, staff[i]),
                     },
                     itemBuilder: (_) => [
@@ -502,6 +508,10 @@ class _StaffList extends ConsumerWidget {
                           value: 'admin',
                           child: Text('Make co-admin'),
                         ),
+                      const PopupMenuItem(
+                        value: 'password',
+                        child: Text('Reset password'),
+                      ),
                       const PopupMenuItem(
                         value: 'remove',
                         child: Text('Remove from school'),
@@ -799,11 +809,21 @@ class _SchoolStudentsScreenState extends ConsumerState<SchoolStudentsScreen> {
                                       ? context.push(
                                           AppRoutes.schoolPupil(page[i].userId),
                                         )
+                                      : value == 'password'
+                                      ? showResetPassword(
+                                          context,
+                                          userId: page[i].userId,
+                                          name: page[i].displayName,
+                                        )
                                       : _remove(page[i]),
                                   itemBuilder: (_) => [
                                     const PopupMenuItem<Object>(
                                       value: 'profile',
                                       child: Text('Open profile'),
+                                    ),
+                                    const PopupMenuItem<Object>(
+                                      value: 'password',
+                                      child: Text('Reset password'),
                                     ),
                                     const PopupMenuDivider(),
                                     for (final c in classes)

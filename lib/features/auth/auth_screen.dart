@@ -11,10 +11,10 @@ import '../../router/navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/role_style.dart';
 import '../../widgets/kv_ui.dart';
-import '../../services/supabase_service.dart';
 import '../../widgets/common.dart';
 import '../../widgets/error_boundary.dart';
 import '../../widgets/motion.dart';
+import 'password_dialogs.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
@@ -69,22 +69,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   String? get _redirect =>
       GoRouterState.of(context).uri.queryParameters['redirect'];
 
-  Future<void> _resetPassword() async {
-    final email = _email.text.trim();
-    if (email.isEmpty) {
-      if (mounted) context.showErrorSnackbar('Enter your email address first.');
-      return;
-    }
-    final result = await SupabaseService.instance.resetPassword(email);
-    if (!mounted) return;
-    if (result.isSuccess) {
-      context.showSuccessSnackbar(
-        'Password reset email sent — check your inbox.',
-      );
-    } else {
-      context.showErrorSnackbar(result.error ?? 'Could not send reset email.');
-    }
-  }
+  // No email provider: explain who can set a new password instead.
+  Future<void> _resetPassword() => showForgotPasswordHelp(context);
 
   Future<void> _submitSignIn() async {
     try {

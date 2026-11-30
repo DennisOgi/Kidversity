@@ -11,6 +11,7 @@ import '../../widgets/common.dart';
 import '../../widgets/empty_panel.dart';
 import '../../widgets/error_boundary.dart';
 import '../../widgets/surfaces.dart';
+import '../auth/password_dialogs.dart';
 
 class AdminUsersScreen extends ConsumerStatefulWidget {
   const AdminUsersScreen({super.key});
@@ -236,6 +237,15 @@ class _UserTile extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: 'Reset password',
+            onPressed: () => showResetPassword(
+              context,
+              userId: user.userId,
+              name: user.displayName,
+            ),
+            icon: const Icon(Icons.key_rounded),
           ),
           IconButton(
             tooltip: user.active ? 'Deactivate' : 'Reactivate',

@@ -8,6 +8,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/motion.dart';
 import '../../theme/role_style.dart';
 import '../../widgets/common.dart';
+import '../auth/password_dialogs.dart';
 
 class NavItem {
   final IconData icon;
@@ -467,6 +468,7 @@ class _AccountButton extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       onSelected: (value) {
         if (value == 'signout') onSignOut();
+        if (value == 'password') showChangePassword(context);
       },
       itemBuilder: (_) => [
         PopupMenuItem<String>(
@@ -489,6 +491,16 @@ class _AccountButton extends StatelessWidget {
           ),
         ),
         const PopupMenuDivider(),
+        const PopupMenuItem<String>(
+          value: 'password',
+          child: Row(
+            children: [
+              Icon(Icons.key_rounded, size: 20),
+              SizedBox(width: 12),
+              Text('Change password'),
+            ],
+          ),
+        ),
         const PopupMenuItem<String>(
           value: 'signout',
           child: Row(
