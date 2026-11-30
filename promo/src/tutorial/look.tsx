@@ -113,7 +113,7 @@ export type ClipData = {
   frames: number;
   cursor: [number, number][];
   clicks: { f: number; x: number; y: number }[];
-  marks: { f: number; name: string; box?: Box }[];
+  marks: { f: number; name: string; box?: Box; hold?: number }[];
 };
 
 type Cam = { z: number; cx: number; cy: number; spot: number; box: Box | null; label: string | null; labelIn: number };
@@ -121,7 +121,7 @@ type Cam = { z: number; cx: number; cy: number; spot: number; box: Box | null; l
 const HOLD = 105; // frames a focus is held before the camera eases back
 const MOVE = 26;
 
-function camAt(focuses: { f: number; box: Box; label: string | null }[], f: number): Cam {
+function camAt(focuses: { f: number; box: Box; label: string | null; hold?: number }[], f: number): Cam {
   const full = { z: 1, cx: PAGE.w / 2, cy: PAGE.h / 2 };
   const target = (b: Box) => {
     const z = Math.min(1.6, Math.max(1, Math.min(PAGE.w / (b.w + 120), PAGE.h / (b.h + 120))));
@@ -139,7 +139,7 @@ function camAt(focuses: { f: number; box: Box; label: string | null }[], f: numb
     const fo = focuses[i];
     if (f < fo.f) break;
     const next = focuses[i + 1]?.f ?? Infinity;
-    const end = Math.min(fo.f + HOLD, next);
+    const end = Math.min(fo.f + (fo.hold ?? HOLD), next);
     const to = target(fo.box);
     const into = ease(Math.min(1, (f - fo.f) / MOVE));
     const z = prev.z + (to.z - prev.z) * into;
@@ -183,7 +183,7 @@ export const CameraClip: React.FC<{
   const clipFrame = Math.min(until - 1, Math.round(from + f * rate));
   const focuses = data.marks
     .filter((m) => m.name.startsWith('focus:') && m.box && m.f >= from && m.f < until && !skipFocus.has(`${clip}:${m.name.slice(6)}`))
-    .map((m) => ({ f: m.f, box: m.box!, label: labels[`${clip}:${m.name.slice(6)}`] ?? null }));
+    .map((m) => ({ f: m.f, box: m.box!, hold: m.hold, label: labels[`${clip}:${m.name.slice(6)}`] ?? null }));
   const cam = camAt(focuses, clipFrame);
   const toScreen = (x: number, y: number) => ({
     x: (x - cam.cx) * cam.z + PAGE.w / 2,
@@ -434,7 +434,9 @@ export const Montage: React.FC = () => {
           return (
             <div key={s.clip} style={{ transform: `translateY(${(1 - t) * 80 + drift}px) rotate(${(i - 1) * 2}deg)`, opacity: t }}>
               <div style={{ width: 560, height: 350, borderRadius: 18, overflow: 'hidden', boxShadow: '0 30px 70px rgba(10,6,60,0.45)', border: '6px solid #fff' }}>
-                <OffthreadVideo src={staticFile(`tutorial/clips/${s.clip}.mp4`)} startFrom={20} endAt={21} muted style={{ width: 560, height: 350 }} />
+                <Freeze frame={0}>
+                  <OffthreadVideo src={staticFile(`tutorial/clips/${s.clip}.mp4`)} startFrom={40} muted style={{ width: 560, height: 350 }} />
+                </Freeze>
               </div>
               <div style={{ textAlign: 'center', marginTop: 22, fontFamily: heading, fontWeight: 800, fontSize: 36, color: '#fff' }}>
                 <span style={{ background: roleTheme[s.role].b, padding: '6px 18px', borderRadius: 999 }}>{s.label}</span>
@@ -511,7 +513,7 @@ export const Diagram: React.FC<{ step: number }> = ({ step }) => {
         const fresh = l.step === step;
         const t = fresh ? interpolate(f, [24 + (i % 2) * 14, 40 + (i % 2) * 14], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 1;
         return (
-          <div key={`l${i}`} style={{ position: 'absolute', left: p.lx, top: p.ly, transform: 'translate(-50%, -50%)', opacity: t * (fresh ? 1 : 0.6), fontFamily: heading, fontWeight: 700, fontSize: 26, color: palette.ink, background: '#fff', padding: '8px 18px', borderRadius: 999, boxShadow: '0 8px 20px rgba(20,16,80,0.15)', whiteSpace: 'nowrap' }}>
+          <div key={`l${i}`} style={{ position: 'absolute', left: p.lx, top: p.ly, transform: 'translate(-50%, -50%)', opacity: fresh ? t : 0, fontFamily: heading, fontWeight: 700, fontSize: 26, color: palette.ink, background: '#fff', padding: '8px 18px', borderRadius: 999, boxShadow: '0 8px 20px rgba(20,16,80,0.15)', whiteSpace: 'nowrap' }}>
             {l.label}
           </div>
         );
@@ -523,7 +525,7 @@ export const Diagram: React.FC<{ step: number }> = ({ step }) => {
         return (
           <div key={k} style={{ position: 'absolute', left: n.x, top: n.y, transform: `translate(-50%, -50%) scale(${s})`, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <div style={{ width: 170, height: 170, borderRadius: '50%', background: `linear-gradient(135deg, ${t.a}, ${t.b})`, display: 'grid', placeItems: 'center', fontSize: 84, boxShadow: '0 24px 50px rgba(20,16,80,0.3)', border: '8px solid #fff' }}>{n.icon}</div>
-            <div style={{ fontFamily: heading, fontWeight: 800, fontSize: 40, color: palette.ink, marginTop: 14 }}>{n.title}</div>
+            <div style={{ fontFamily: heading, fontWeight: 800, fontSize: 38, color: palette.ink, marginTop: 12, background: '#fff', padding: '4px 20px', borderRadius: 999, boxShadow: '0 8px 20px rgba(20,16,80,0.12)' }}>{n.title}</div>
           </div>
         );
       })}
