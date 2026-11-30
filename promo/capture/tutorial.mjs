@@ -117,6 +117,7 @@ const scenes = {
     await d.type('KQ7M-4TZP', { cps: 9 });
     await d.wait(0.4);
     await d.click('Class name', { moveSeconds: 0.7 });
+    await d.key('Control+A');
     await d.type('JSS 2A', { cps: 8 });
     await d.wait(1.4);
     await d.click('Continue');
@@ -348,7 +349,9 @@ const scenes = {
     await d.click(open);
     await d.wait(1.4);
     await d.scroll(400, 1.3);
-    const maths = (await d.findAll('Edit target'))[1];
+    // The Mathematics card: the right-hand "Edit target" on the top row.
+    const edits = (await d.findAll('Edit target')).sort((a, b) => a.y - b.y || a.x - b.x);
+    const maths = edits.filter((e) => Math.abs(e.y - edits[0].y) < 20).sort((a, b) => b.x - a.x)[0];
     await focus(d, 'maths', area((maths?.x ?? 1300) - 620, (maths?.y ?? 180) - 30, 680, 460), 0);
     await d.moveTo(area((maths?.x ?? 1300) - 480, (maths?.y ?? 180) + 230, 10, 10), 1.1);
     await d.wait(3.2);
@@ -357,7 +360,8 @@ const scenes = {
   async teacher_support(d) {
     beat(d, 'teacher-support');
     await d.scrollTo('Add action', { y: 210, seconds: 1.4 });
-    await focus(d, 'actions', area(276, 150, 1136, 420), 0);
+    const add = await d.find('Add action');
+    await focus(d, 'actions', area(276, add.y - 50, 1136, 300), 0);
     await d.wait(1.4);
     await d.click('Add action');
     await d.wait(0.9);
@@ -375,7 +379,8 @@ const scenes = {
     await d.wait(1.2);
     await d.click('Save', { moveSeconds: 0.7 });
     await d.wait(1.4);
-    await focus(d, 'saved', area(276, 150, 1136, 420), 0);
+    const added = await d.find('Add action');
+    await focus(d, 'saved', area(276, added.y - 50, 1136, 230), 0);
     await d.wait(2.6);
   },
 
