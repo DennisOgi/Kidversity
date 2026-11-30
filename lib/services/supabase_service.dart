@@ -24,11 +24,13 @@ class SupabaseService {
   User? get currentUser => isInitialized ? client.auth.currentUser : null;
   Stream<AuthState> get authStateChanges => client.auth.onAuthStateChange;
 
-  Future<void> initialize() async {
+  /// [url] and [publishableKey] override the environment; the tutorial demo
+  /// build uses them to point at a stand-in server.
+  Future<void> initialize({String? url, String? publishableKey}) async {
     try {
       await Supabase.initialize(
-        url: Env.supabaseUrl,
-        publishableKey: Env.supabasePublishableKey,
+        url: url ?? Env.supabaseUrl,
+        publishableKey: publishableKey ?? Env.supabasePublishableKey,
         authOptions: const FlutterAuthClientOptions(
           authFlowType: AuthFlowType.pkce,
         ),
@@ -36,7 +38,7 @@ class SupabaseService {
       _client = Supabase.instance.client;
       assert(() {
         // ignore: avoid_print
-        print('Supabase client target: ${Env.supabaseUrl}');
+        print('Supabase client target: ${url ?? Env.supabaseUrl}');
         return true;
       }());
     } catch (error, stack) {

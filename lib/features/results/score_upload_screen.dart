@@ -14,6 +14,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/role_style.dart';
 import '../../widgets/error_boundary.dart';
 import '../../widgets/kv_ui.dart';
+import '../comm/message_widgets.dart';
 
 /// Bulk score upload for the teacher's class: download a template, fill it in
 /// Excel, upload it, review every row, then save. Each upload can be undone.
@@ -218,15 +219,12 @@ class _UploadState extends ConsumerState<_Upload> {
                     runSpacing: 12,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      SegmentedButton<ResultKind>(
-                        showSelectedIcon: false,
-                        segments: [
-                          for (final k in ResultKind.values)
-                            ButtonSegment(value: k, label: Text(k.label)),
+                      FilterPills<ResultKind>(
+                        options: [
+                          for (final k in ResultKind.values) (k, k.label),
                         ],
-                        selected: {_kind},
-                        onSelectionChanged: (v) =>
-                            setState(() => _kind = v.first),
+                        selected: _kind,
+                        onSelect: (k) => setState(() => _kind = k),
                       ),
                       SizedBox(
                         width: 260,

@@ -273,3 +273,62 @@ class InboxCard extends StatelessWidget {
     );
   }
 }
+
+/// A row of rounded filter pills; one is selected at a time.
+class FilterPills<T> extends StatelessWidget {
+  final List<(T, String)> options;
+  final T selected;
+  final ValueChanged<T> onSelect;
+  final Color? color;
+
+  const FilterPills({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onSelect,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = color ?? AppTint.mint.ink;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final (value, label) in options)
+          Semantics(
+            button: true,
+            selected: value == selected,
+            child: Material(
+              color: value == selected ? accent : Colors.white,
+              shape: StadiumBorder(
+                side: BorderSide(
+                  color: value == selected ? accent : const Color(0xFFDCE0EA),
+                ),
+              ),
+              child: InkWell(
+                customBorder: const StadiumBorder(),
+                onTap: () => onSelect(value),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      height: 1.2,
+                      fontWeight: FontWeight.w700,
+                      color: value == selected ? Colors.white : AppColors.ink,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

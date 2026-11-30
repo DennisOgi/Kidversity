@@ -118,28 +118,15 @@ class _BookState extends ConsumerState<_Book> {
               children: [
                 _Reach(guardians: book.guardiansLinked, pupils: book.pupils),
                 const SizedBox(height: 18),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final f in const [
-                      ('all', 'All'),
-                      ('announcement', 'Announcements'),
-                      ('private', 'Private updates'),
-                      ('ack', 'Awaiting acknowledgement'),
-                    ])
-                      ChoiceChip(
-                        label: Text(f.$2),
-                        selected: _filter == f.$1,
-                        showCheckmark: false,
-                        selectedColor: AppTint.mint.ink,
-                        labelStyle: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: _filter == f.$1 ? Colors.white : AppColors.ink,
-                        ),
-                        onSelected: (_) => setState(() => _filter = f.$1),
-                      ),
+                FilterPills<String>(
+                  options: const [
+                    ('all', 'All'),
+                    ('announcement', 'Announcements'),
+                    ('private', 'Private updates'),
+                    ('ack', 'Awaiting acknowledgement'),
                   ],
+                  selected: _filter,
+                  onSelect: (f) => setState(() => _filter = f),
                 ),
                 const SizedBox(height: 14),
                 if (shown.isEmpty)
@@ -222,7 +209,7 @@ class _Reach extends StatelessWidget {
                   ),
                 ),
                 const Text(
-                  'Messages reach parents who have linked to their child with the family code from the child\'s Me page.',
+                  'Messages reach linked parents. A parent links by giving their child the family code from their Family page; the child enters it under Me.',
                   style: TextStyle(
                     color: AppColors.inkSoft,
                     fontSize: 13,

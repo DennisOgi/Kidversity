@@ -231,7 +231,7 @@ class _Receipts extends StatelessWidget {
           const SizedBox(height: 12),
           if (all.isEmpty)
             const Text(
-              'No parents are linked to this pupil or class yet, so nobody has received it. Parents link with the family code from their child\'s Me page.',
+              'No parents are linked to this pupil or class yet, so nobody has received it. A parent links by giving their child the family code from their Family page; the child enters it under Me.',
               style: TextStyle(color: AppColors.inkSoft, height: 1.4),
             )
           else ...[
@@ -251,27 +251,15 @@ class _Receipts extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final f in [
-                  ('all', 'Everyone ${all.length}'),
-                  ('unviewed', 'Not viewed ${all.length - viewed}'),
-                  if (message.needsAck)
-                    ('unacked', 'Not acknowledged ${all.length - acked}'),
-                ])
-                  ChoiceChip(
-                    label: Text(f.$2),
-                    selected: filter == f.$1,
-                    showCheckmark: false,
-                    selectedColor: AppTint.mint.ink,
-                    labelStyle: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: filter == f.$1 ? Colors.white : AppColors.ink,
-                    ),
-                    onSelected: (_) => onFilter(f.$1),
-                  ),
+            FilterPills<String>(
+              options: [
+                ('all', 'Everyone ${all.length}'),
+                ('unviewed', 'Not viewed ${all.length - viewed}'),
+                if (message.needsAck)
+                  ('unacked', 'Not acknowledged ${all.length - acked}'),
               ],
+              selected: filter,
+              onSelect: onFilter,
             ),
             const SizedBox(height: 8),
             for (final r in shown)
