@@ -21,7 +21,7 @@ for (const key of pick.length ? pick : Object.keys(all)) {
     process.platform === 'win32' ? 'npx.cmd' : 'npx',
     ['remotion', 'render', 'src/index.ts', id, `out/tutorial/${file}.mp4`,
       '--codec', 'h264', '--crf', '18', '--audio-codec', 'aac', '--audio-bitrate', '192k',
-      '--concurrency', process.env.CONCURRENCY ?? '2', '--offthreadvideo-cache-size-in-bytes', String(512 * 1024 * 1024), '--log', 'warn'],
+      '--concurrency', process.env.CONCURRENCY ?? '2', '--offthreadvideo-cache-size-in-bytes', String(512 * 1024 * 1024), '--timeout', '120000', '--log', 'warn'],
     { stdio: 'inherit', cwd: ROOT, shell: process.platform === 'win32' },
   );
 }

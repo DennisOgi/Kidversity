@@ -445,7 +445,7 @@ export const callouts: Record<string, string> = {
 };
 
 /** Camera focuses to ignore (the recorded box missed its target). */
-export const skipFocus = new Set<string>(['parent_family:where']);
+export const skipFocus = new Set<string>(['parent_family:where', 'parent_goals:subjects']);
 
 /** Address shown in the browser bar for each recording. */
 export const clipUrls: Record<string, string> = {
