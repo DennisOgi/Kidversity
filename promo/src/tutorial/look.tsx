@@ -45,6 +45,8 @@ export const palette = {
 /** Each role keeps its colour from the app. */
 export const roleTheme: Record<Role, { a: string; b: string; accent: string; label: string }> = {
   all: { a: '#2A1F9E', b: '#6E44E6', accent: palette.sun, label: 'Kidversity' },
+  ace: { a: '#07152A', b: '#16325C', accent: '#F2A900', label: 'ACE' },
+  aceStaff: { a: '#0B1F3A', b: '#1D4FA8', accent: '#F2A900', label: 'ACE' },
   student: { a: '#2E22B8', b: '#7A4FF0', accent: palette.sun, label: 'Students' },
   teacher: { a: '#0B5E45', b: '#169A6C', accent: palette.sun, label: 'Teachers' },
   parent: { a: '#A8322A', b: '#E2614C', accent: palette.sun, label: 'Parents' },
@@ -56,6 +58,7 @@ export const roleTheme: Record<Role, { a: string; b: string; accent: string; lab
 export const Stage: React.FC<{ role: Role; children?: React.ReactNode; light?: boolean }> = ({ role, children, light }) => {
   const { abs: f } = useClock();
   const t = roleTheme[role];
+  const isAce = role === 'ace' || role === 'aceStaff';
   const drift = (speed: number, amp: number, phase = 0) => Math.sin(f / speed + phase) * amp;
   return (
     <AbsoluteFill
@@ -67,8 +70,8 @@ export const Stage: React.FC<{ role: Role; children?: React.ReactNode; light?: b
       }}
     >
       <div style={{ position: 'absolute', width: 620, height: 620, borderRadius: '50%', right: -200 + drift(90, 18), top: -260 + drift(110, 14, 1), background: light ? '#FFE7A3' : palette.sun, opacity: light ? 0.55 : 0.92 }} />
-      <div style={{ position: 'absolute', width: 420, height: 420, borderRadius: '50%', left: -170 + drift(120, 16, 2), bottom: -220 + drift(95, 12), background: light ? '#FFD3CC' : palette.coral, opacity: light ? 0.5 : 0.55 }} />
-      <div style={{ position: 'absolute', width: 120, height: 120, borderRadius: 28, right: 150 + drift(70, 10, 3), bottom: 120 + drift(80, 14), background: light ? '#BFEBD9' : palette.mint, opacity: 0.85, transform: `rotate(${20 + drift(140, 8)}deg)` }} />
+      <div style={{ position: 'absolute', width: 420, height: 420, borderRadius: '50%', left: -170 + drift(120, 16, 2), bottom: -220 + drift(95, 12), background: light ? '#FFD3CC' : isAce ? '#2F6FED' : palette.coral, opacity: light ? 0.5 : 0.55 }} />
+      <div style={{ position: 'absolute', width: 120, height: 120, borderRadius: 28, right: 150 + drift(70, 10, 3), bottom: 120 + drift(80, 14), background: light ? '#BFEBD9' : isAce ? '#0E9F8A' : palette.mint, opacity: 0.85, transform: `rotate(${20 + drift(140, 8)}deg)` }} />
       <div style={{ position: 'absolute', width: 22, height: 22, borderRadius: '50%', left: 180 + drift(60, 8), top: 140 + drift(75, 10), background: '#7CC4FF', opacity: 0.9 }} />
       {children}
     </AbsoluteFill>
@@ -560,6 +563,72 @@ export const Outro: React.FC<{ step: number }> = ({ step }) => {
             <div style={{ fontFamily: body, fontSize: 34, color: 'rgba(255,255,255,0.9)', marginTop: 30 }}>Create your account · Ask your teacher for your class code</div>
           </div>
         )}
+      </AbsoluteFill>
+    </Stage>
+  );
+};
+
+// --- ACE ---------------------------------------------------------------------------
+
+const aceAmber = '#F2A900';
+
+/** ACE's mark: the amber tile with the navy arrow. */
+const AceMark: React.FC<{ size: number }> = ({ size }) => (
+  <div style={{ width: size, height: size, borderRadius: size * 0.24, background: aceAmber, display: 'grid', placeItems: 'center', boxShadow: '0 30px 60px rgba(0,0,0,0.35)' }}>
+    <svg width={size * 0.56} height={size * 0.56} viewBox="0 0 24 24" fill="none" stroke="#0B1F3A" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 17L17 7" />
+      <path d="M8 7h9v9" />
+    </svg>
+  </div>
+);
+
+const AceTagline: React.FC<{ t: number; size: number }> = ({ t, size }) => (
+  <div style={{ fontFamily: heading, fontWeight: 800, fontSize: size, color: '#fff', letterSpacing: -1, lineHeight: 1.05, opacity: t, transform: `translateY(${(1 - t) * 20}px)` }}>
+    Advance. Conquer. <span style={{ color: aceAmber }}>Excel.</span>
+  </div>
+);
+
+export const AceIntro: React.FC = () => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const s = spring({ frame: f, fps, config: { damping: 14, mass: 0.8 } });
+  const word = interpolate(f, [10, 30], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease });
+  const tag = interpolate(f, [24, 46], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease });
+  return (
+    <Stage role="ace">
+      <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ transform: `scale(${0.6 + 0.4 * s})`, opacity: Math.min(1, s * 1.4) }}>
+          <AceMark size={180} />
+        </div>
+        <div style={{ fontFamily: heading, fontWeight: 800, fontSize: 132, color: '#fff', marginTop: 36, letterSpacing: 6, opacity: word }}>ACE</div>
+        <AceTagline t={tag} size={54} />
+        <div style={{ fontFamily: body, fontSize: 30, color: 'rgba(255,255,255,0.75)', marginTop: 22, opacity: tag }}>
+          Cambridge International AS & A Level · Mathematics and Physics
+        </div>
+      </AbsoluteFill>
+    </Stage>
+  );
+};
+
+export const AceOutro: React.FC = () => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const s = spring({ frame: f, fps, config: { damping: 200 }, durationInFrames: 30 });
+  const t = interpolate(f, [12, 32], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease });
+  return (
+    <Stage role="ace">
+      <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 30, transform: `scale(${0.9 + 0.1 * s})`, opacity: s }}>
+          <AceMark size={120} />
+          <div style={{ fontFamily: heading, fontWeight: 800, fontSize: 110, color: '#fff', letterSpacing: 6 }}>ACE</div>
+        </div>
+        <div style={{ marginTop: 26 }}>
+          <AceTagline t={t} size={48} />
+        </div>
+        <div style={{ marginTop: 48, opacity: t, textAlign: 'center' }}>
+          <div style={{ fontFamily: heading, fontWeight: 800, fontSize: 58, color: '#0B1F3A', background: aceAmber, padding: '16px 44px', borderRadius: 999, display: 'inline-block' }}>kidversity.app/ace</div>
+          <div style={{ fontFamily: body, fontSize: 32, color: 'rgba(255,255,255,0.88)', marginTop: 28 }}>Create your account · Enter your school code</div>
+        </div>
       </AbsoluteFill>
     </Stage>
   );

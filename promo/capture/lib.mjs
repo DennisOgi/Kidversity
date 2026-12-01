@@ -26,11 +26,11 @@ const types = {
   '.ttf': 'font/ttf', '.wav': 'audio/wav', '.mp3': 'audio/mpeg',
 };
 
-export function serve(port) {
+export function serve(port, dir = BUILD) {
   const server = createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    let file = join(BUILD, path === '/' ? 'index.html' : path);
-    if (!existsSync(file)) file = join(BUILD, 'index.html');
+    let file = join(dir, path === '/' ? 'index.html' : path);
+    if (!existsSync(file)) file = join(dir, 'index.html');
     try {
       const body = await readFile(file);
       res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' });
@@ -108,7 +108,7 @@ export class Director {
     const page = await context.newPage();
     page.on('pageerror', (e) => console.warn('  page error:', e.message.slice(0, 200)));
     await page.goto(`http://localhost:${opts.port}/?view=${encodeURIComponent(view)}`);
-    await page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 60000 });
+    await page.waitForFunction(() => !document.getElementById('loading') && !document.getElementById('boot'), null, { timeout: 60000 });
     await page.waitForTimeout(2500);
     await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
     await page.waitForTimeout(600);
@@ -167,7 +167,7 @@ export class Director {
     );
     const match = (l) => (text instanceof RegExp ? text.test(l) : l.includes(text));
     return nodes
-      .filter((n) => n.w > 0 && n.h > 0 && match(n.label) && (!role || n.role === role))
+      .filter((n) => n.w > 0 && n.h > 0 && n.w * n.h < 0.4 * VIEWPORT.width * VIEWPORT.height && match(n.label) && (!role || n.role === role))
       .sort((a, b) => a.w * a.h - b.w * b.h); // smallest (most specific) first
   }
 
@@ -235,15 +235,21 @@ export class Director {
   }
 
   /** Scroll until [target] sits near [y] (CSS px from the top). */
-  async scrollTo(target, { y = 220, seconds = 1.2 } = {}) {
+  async scrollTo(target, { y = 220, seconds = 1.2, up = false } = {}) {
     // Flutter only builds what is near the screen, so look a page at a time.
     let box = null;
     for (let i = 0; i < 12 && !box; i++) {
       box = (await this.findAll(target))[0] ?? null;
-      if (!box) await this.scroll(500, 0.5);
+      if (!box) await this.scroll(up ? -500 : 500, 0.5);
     }
     if (!box) throw new Error(`Not found while scrolling: ${target}`);
     await this.scroll(box.y - y, seconds);
+    // Flutter does not always apply the whole wheel distance: correct.
+    for (let i = 0; i < 4; i++) {
+      const now = (await this.findAll(target))[0];
+      if (!now || Math.abs(now.y - y) < 40) break;
+      await this.scroll(now.y - y, 0.4);
+    }
   }
 
   async shot(path) { await this.page.screenshot({ path }); }

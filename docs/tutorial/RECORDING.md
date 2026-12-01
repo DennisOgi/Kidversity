@@ -115,3 +115,23 @@ and leave half a second of silence at the start and end of each file. Say
 | `parent-reply.wav` | You can also reply with a question. Only the teacher sees your reply. | recorded 5.3 s |
 | `parent-close.wav` | Check your Family page whenever you like. Kidversity keeps you in the loop. Visit kidversity dot app to begin. | recorded 8.4 s |
 
+## ACE: getting started (2:47) · folder `voice/ace/`
+
+| File | Line | Now |
+|---|---|---|
+| `ace-welcome.wav` | Welcome to ACE. Advance, conquer, excel. | recorded 5.1 s |
+| `ace-what.wav` | ACE is where students prepare for Cambridge AS and A Level Mathematics and Physics. You study one topic at a time, write out your working the way you would in the exam, and get your final answer checked in seconds. | recorded 13.2 s |
+| `ace-account.wav` | To start, go to kidversity dot app slash ace, and create an account with your name, email and a password. | recorded 7.7 s |
+| `ace-join.wav` | Then enter the school code from your teacher. Your subjects appear as soon as you join. | recorded 6.1 s |
+| `ace-home.wav` | Your home shows your streak, the questions you've tried and got right, and work waiting for your teacher. Continue picks up exactly where you left off. | recorded 9.9 s |
+| `ace-channel.wav` | Each subject has its own channel, at AS or A2. Inside is your learning path: lessons in syllabus order, each with its progress. | recorded 9.7 s |
+| `ace-lesson.wav` | A lesson starts with what you'll be able to do, a short explanation, and a worked example, step by step. | recorded 7.7 s |
+| `ace-practice.wav` | Then practise. Write your working one step per line, enter your final answer, and submit. ACE checks the final answer straight away, and shows the worked solution. | recorded 12.1 s |
+| `ace-feedback.wav` | Your working goes to your teacher, who awards the method marks. Their marks and comments appear right under the question. | recorded 8.0 s |
+| `ace-staff.wav` | Teachers and school admins have their own area. The overview shows what's waiting to be marked, who was active this week, how each subject is going, and which students may need support. | recorded 12.1 s |
+| `ace-marking.wav` | In Marking, open a student's answer to see their working, the approved answer and the marking guide. Award a mark for each step, add a comment, and save. The student sees it in their lesson. | recorded 13.3 s |
+| `ace-progress.wav` | Progress shows the whole class at a glance: every lesson, every student, how many questions they tried and got right. Open a student to see their subjects and recent work. | recorded 11.7 s |
+| `ace-people.wav` | School admins manage people. Share the join code with your students. Teachers join with the same code, and you change their role to Teacher here. | recorded 10.4 s |
+| `ace-content.wav` | And Content shows your school's subjects, exactly as students see them. | recorded 5.1 s |
+| `ace-close.wav` | That's ACE. Visit kidversity dot app slash ace, create your account, and enter your school code to begin. | recorded 8.3 s |
+

@@ -82,5 +82,22 @@
   "parent-messages": 6.964,
   "parent-reply": 5.349,
   "parent-close": 8.414
+ },
+ "ace": {
+  "ace-welcome": 5.054,
+  "ace-what": 13.209,
+  "ace-account": 7.704,
+  "ace-join": 6.069,
+  "ace-home": 9.909,
+  "ace-channel": 9.744,
+  "ace-lesson": 7.679,
+  "ace-practice": 12.109,
+  "ace-feedback": 8.004,
+  "ace-staff": 12.054,
+  "ace-marking": 13.314,
+  "ace-progress": 11.694,
+  "ace-people": 10.354,
+  "ace-content": 5.114,
+  "ace-close": 8.264
  }
 }

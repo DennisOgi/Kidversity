@@ -6,7 +6,7 @@
 // Edit the words here, then run `npm run tutorial:sync` to rebuild the
 // recording script, captions and placeholder voice.
 
-export type Role = 'all' | 'student' | 'teacher' | 'parent';
+export type Role = 'all' | 'student' | 'teacher' | 'parent' | 'ace' | 'aceStaff';
 
 export type Visual =
   | { kind: 'clip'; clip: string; mark: string }
@@ -15,7 +15,9 @@ export type Visual =
   | { kind: 'agenda'; items: string[] }
   | { kind: 'montage' }
   | { kind: 'diagram'; step: 1 | 2 | 3 | 4 }
-  | { kind: 'outro'; step: 1 | 2 };
+  | { kind: 'outro'; step: 1 | 2 }
+  | { kind: 'aceIntro' }
+  | { kind: 'aceOutro' };
 
 export type Beat = { id: string; text: string; visual: Visual };
 
@@ -406,7 +408,123 @@ export const parent: Video = {
   ],
 };
 
-export const videos: Video[] = [main, student, teacher, parent];
+// --- ACE ------------------------------------------------------------------------
+
+export const ace: Video = {
+  id: 'ace',
+  title: 'ACE: getting started',
+  role: 'ace',
+  chapters: [
+    {
+      title: 'Welcome',
+      promise: 'Cambridge AS and A Level, one topic at a time',
+      role: 'ace',
+      beats: [
+        { id: 'ace-welcome', text: 'Welcome to ACE. Advance, conquer, excel.', visual: { kind: 'aceIntro' } },
+        {
+          id: 'ace-what',
+          text: 'ACE is where students prepare for Cambridge AS and A Level Mathematics and Physics. You study one topic at a time, write out your working the way you would in the exam, and get your final answer checked in seconds.',
+          visual: clip('ace_landing', 'ace-what'),
+        },
+      ],
+    },
+    {
+      title: 'Getting started',
+      promise: 'Create an account, then join your school',
+      role: 'ace',
+      beats: [
+        {
+          id: 'ace-account',
+          text: 'To start, go to kidversity dot app slash ace, and create an account with your name, email and a password.',
+          visual: clip('ace_create', 'ace-account'),
+        },
+        {
+          id: 'ace-join',
+          text: 'Then enter the school code from your teacher. Your subjects appear as soon as you join.',
+          visual: clip('ace_join', 'ace-join'),
+        },
+      ],
+    },
+    {
+      title: 'For students',
+      promise: 'Learn, practise, and see your marks',
+      role: 'ace',
+      beats: [
+        {
+          id: 'ace-home',
+          text: "Your home shows your streak, the questions you've tried and got right, and work waiting for your teacher. Continue picks up exactly where you left off.",
+          visual: clip('ace_home', 'ace-home'),
+        },
+        {
+          id: 'ace-channel',
+          text: 'Each subject has its own channel, at AS or A2. Inside is your learning path: lessons in syllabus order, each with its progress.',
+          visual: clip('ace_home', 'ace-channel'),
+        },
+        {
+          id: 'ace-lesson',
+          text: "A lesson starts with what you'll be able to do, a short explanation, and a worked example, step by step.",
+          visual: clip('ace_lesson', 'ace-lesson'),
+        },
+        {
+          id: 'ace-practice',
+          text: 'Then practise. Write your working one step per line, enter your final answer, and submit. ACE checks the final answer straight away, and shows the worked solution.',
+          visual: clip('ace_lesson', 'ace-practice'),
+        },
+        {
+          id: 'ace-feedback',
+          text: 'Your working goes to your teacher, who awards the method marks. Their marks and comments appear right under the question.',
+          visual: clip('ace_lesson', 'ace-feedback'),
+        },
+      ],
+    },
+    {
+      title: 'For teachers',
+      promise: 'Mark the method, follow every student',
+      role: 'aceStaff',
+      beats: [
+        {
+          id: 'ace-staff',
+          text: "Teachers and school admins have their own area. The overview shows what's waiting to be marked, who was active this week, how each subject is going, and which students may need support.",
+          visual: clip('ace_staff', 'ace-staff'),
+        },
+        {
+          id: 'ace-marking',
+          text: "In Marking, open a student's answer to see their working, the approved answer and the marking guide. Award a mark for each step, add a comment, and save. The student sees it in their lesson.",
+          visual: clip('ace_marking', 'ace-marking'),
+        },
+        {
+          id: 'ace-progress',
+          text: 'Progress shows the whole class at a glance: every lesson, every student, how many questions they tried and got right. Open a student to see their subjects and recent work.',
+          visual: clip('ace_progress', 'ace-progress'),
+        },
+        {
+          id: 'ace-people',
+          text: "School admins manage people. Share the join code with your students. Teachers join with the same code, and you change their role to Teacher here.",
+          visual: clip('ace_people', 'ace-people'),
+        },
+        {
+          id: 'ace-content',
+          text: "And Content shows your school's subjects, exactly as students see them.",
+          visual: clip('ace_content', 'ace-content'),
+        },
+      ],
+    },
+    {
+      title: 'Get started',
+      promise: 'kidversity.app/ace',
+      role: 'ace',
+      beats: [
+        {
+          id: 'ace-close',
+          text: "That's ACE. Visit kidversity dot app slash ace, create your account, and enter your school code to begin.",
+          visual: { kind: 'aceOutro' },
+        },
+      ],
+    },
+  ],
+};
+
+export const videos: Video[] = [main, student, teacher, parent, ace];
 
 /** Labels shown beside the part of the screen the camera moves to. */
 export const callouts: Record<string, string> = {
@@ -415,6 +533,22 @@ export const callouts: Record<string, string> = {
   'onboarding:codes': 'Class code · Family code',
   'onboarding_teacher:class': 'Staff code · Class name',
   'onboarding_parent:family': 'Your family code',
+  'ace_landing:hero': 'AS and A Level, Maths and Physics',
+  'ace_create:form': 'Name, email, password',
+  'ace_join:code': 'School code from your teacher',
+  'ace_join:channels': 'Your subjects',
+  'ace_home:stats': 'Streak and answers',
+  'ace_home:continue': 'Pick up where you left off',
+  'ace_home:path': 'Your learning path',
+  'ace_lesson:objectives': 'By the end you can',
+  'ace_lesson:review': "Your teacher's marks",
+  'ace_staff:kpis': 'What needs you this week',
+  'ace_staff:support': 'Students who may need support',
+  'ace_marking:guide': 'Marks for each step',
+  'ace_progress:grid': 'Every student, every lesson',
+  'ace_people:code': 'Join code',
+  'ace_people:roles': 'Change role',
+  'ace_content:subjects': "As students see them",
   'student_home:next': 'Your next step',
   'student_home:stats': 'Level, XP and streak',
   'student_home:today': 'Work from your teacher',
@@ -453,6 +587,16 @@ export const clipUrls: Record<string, string> = {
   onboarding: 'kidversity.app/onboarding',
   onboarding_teacher: 'kidversity.app/onboarding',
   onboarding_parent: 'kidversity.app/onboarding',
+  ace_landing: 'kidversity.app/ace',
+  ace_create: 'kidversity.app/ace/sign-in',
+  ace_join: 'kidversity.app/ace',
+  ace_home: 'kidversity.app/ace',
+  ace_lesson: 'kidversity.app/ace/l/math-as-derivatives',
+  ace_staff: 'kidversity.app/ace/staff',
+  ace_marking: 'kidversity.app/ace/staff/marking',
+  ace_progress: 'kidversity.app/ace/staff/progress',
+  ace_people: 'kidversity.app/ace/staff/people',
+  ace_content: 'kidversity.app/ace/staff/content',
   student_home: 'kidversity.app/student/path',
   student_lesson: 'kidversity.app/student/mandarin',
   student_labs: 'kidversity.app/student/practice',

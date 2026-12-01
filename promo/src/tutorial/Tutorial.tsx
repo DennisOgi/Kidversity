@@ -6,6 +6,8 @@ import voice from '../../public/tutorial/voice/manifest.json';
 import { buildTimeline, type BeatItem, type ClipIndex, type VoiceManifest } from './timeline.ts';
 import { callouts, clipUrls, videos, type Video } from './script.ts';
 import {
+  AceIntro,
+  AceOutro,
   Agenda,
   BrowserWindow,
   CameraClip,
@@ -60,6 +62,10 @@ const BeatVisual: React.FC<{ item: BeatItem; total: number; enter: boolean }> = 
       return <Diagram step={v.step} />;
     case 'outro':
       return <Outro step={v.step} />;
+    case 'aceIntro':
+      return <AceIntro />;
+    case 'aceOutro':
+      return <AceOutro />;
   }
 };
 
