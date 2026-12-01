@@ -537,12 +537,11 @@ export const callouts: Record<string, string> = {
   'ace_create:form': 'Name, email, password',
   'ace_join:code': 'School code from your teacher',
   'ace_join:channels': 'Your subjects',
-  'ace_home:stats': 'Streak and answers',
   'ace_home:continue': 'Pick up where you left off',
   'ace_home:path': 'Your learning path',
   'ace_lesson:objectives': 'By the end you can',
   'ace_lesson:review': "Your teacher's marks",
-  'ace_staff:kpis': 'What needs you this week',
+  'ace_staff:code': 'Student join code',
   'ace_staff:support': 'Students who may need support',
   'ace_marking:guide': 'Marks for each step',
   'ace_progress:grid': 'Every student, every lesson',
@@ -579,7 +578,7 @@ export const callouts: Record<string, string> = {
 };
 
 /** Camera focuses to ignore (the recorded box missed its target). */
-export const skipFocus = new Set<string>(['parent_family:where', 'parent_goals:subjects']);
+export const skipFocus = new Set<string>(['parent_family:where', 'parent_goals:subjects', 'ace_lesson:objectives', 'ace_landing:hero']);
 
 /** Address shown in the browser bar for each recording. */
 export const clipUrls: Record<string, string> = {

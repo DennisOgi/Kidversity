@@ -27,6 +27,14 @@ async function focus(d, name, target, pad = 12) {
 }
 const beat = (d, id) => d.mark(`beat:${id}`);
 const area = (x, y, w, h) => ({ x, y, w, h });
+/** The smallest box around [boxes], grown by [pad]. */
+function around(boxes, pad = 14) {
+  const xs = boxes.flatMap((b) => [b.x, b.x + b.w]);
+  const ys = boxes.flatMap((b) => [b.y, b.y + b.h]);
+  const x = Math.min(...xs) - pad;
+  const y = Math.min(...ys) - pad;
+  return { x, y, w: Math.max(...xs) + pad - x, h: Math.max(...ys) + pad - y };
+}
 
 const scenes = {
   async ace_landing(d) {
@@ -43,7 +51,7 @@ const scenes = {
 
   async ace_create(d) {
     beat(d, 'ace-account');
-    await focus(d, 'form', area(1130, 120, 270, 360), 0);
+    await focus(d, 'form', around([await d.find('Full name'), await d.find('Password'), await d.find('Create account')], 18), 0);
     await d.wait(1.0);
     await d.click('Full name', { moveSeconds: 0.9 });
     await d.type('Amara Okafor', { cps: 14 });
@@ -57,28 +65,30 @@ const scenes = {
   async ace_join(d) {
     beat(d, 'ace-join');
     const join = await d.find('Join');
-    await focus(d, 'code', area(90, join.y - 75, 540, 115), 0);
+    await focus(d, 'code', area(join.x - 980, join.y - 130, 1090, 190), 0);
     await d.click('School code', { moveSeconds: 0.9 });
     await d.type('DEMO2026', { cps: 8 });
     await d.wait(0.4);
     await d.click('Join', { moveSeconds: 0.7 });
     await d.wait(1.6);
-    await focus(d, 'channels', area(80, 630, 560, 250), 0);
+    const cards = await d.findAll(/Cambridge International 970/);
+    if (cards.length) await focus(d, 'channels', around(cards, 12), 0);
     await d.wait(3.0);
   },
 
   async ace_home(d) {
     beat(d, 'ace-home');
-    await focus(d, 'stats', area(85, 540, 300, 110), 0);
-    await d.wait(1.8);
-    await focus(d, 'continue', area(445, 552, 190, 60), 4);
-    await d.moveTo(area(540, 580, 10, 10), 1.0);
+    await d.wait(1.0);
+    // The Continue card at the right of the welcome banner.
+    const cont = area(895, 210, 370, 108);
+    await focus(d, 'continue', cont, 0);
+    await d.moveTo(cont, 1.0);
     await d.wait(2.4);
     beat(d, 'ace-channel');
     await d.click(/^∫ AS Mathematics/, { moveSeconds: 1.0 });
     await d.wait(1.6);
-    await focus(d, 'path', area(805, 640, 550, 230), 0);
-    await d.moveTo(area(1310, 750, 10, 10), 1.0);
+    await focus(d, 'path', area(240, 380, 1025, 440), 0);
+    await d.moveTo(area(1180, 590, 10, 10), 1.0);
     await d.wait(2.6);
   },
 
@@ -117,12 +127,17 @@ const scenes = {
 
   async ace_staff(d) {
     beat(d, 'ace-staff');
-    await focus(d, 'kpis', area(570, 30, 860, 120), 0);
-    await d.wait(2.0);
-    await focus(d, 'activity', area(570, 145, 560, 145), 0);
-    await d.wait(1.8);
-    await focus(d, 'support', area(795, 225, 640, 145), 0);
-    await d.moveTo(area(980, 285, 10, 10), 1.0);
+    await d.wait(1.6);
+    const code = await d.find('Copy code');
+    await focus(d, 'code', area(code.x - 380, code.y - 50, 430, 110), 0);
+    await d.moveTo(code, 1.0);
+    await d.wait(1.4);
+    const need = await d.findAll(/Tunde Bello|Chidi Nwosu|Zainab Yusuf/);
+    const right = need.filter((n) => n.x > 900);
+    if (right.length) {
+      await focus(d, 'support', around(right, 12), 0);
+      await d.moveTo(right[0], 1.0);
+    }
     await d.wait(2.4);
   },
 
@@ -170,12 +185,14 @@ const scenes = {
     beat(d, 'ace-people');
     await d.wait(1.4);
     const copy = await d.find('Copy');
-    await focus(d, 'code', area(copy.x - 520, copy.y - 60, 620, 130), 0);
+    const fresh = await d.find('New code');
+    await focus(d, 'code', area(copy.x - 862, copy.y - 54, fresh.x + fresh.w - copy.x + 872, 134), 0);
     await d.moveTo(copy, 1.0);
     await d.wait(1.6);
     const roles = (await d.findAll(/Change role/)).sort((a, b) => a.y - b.y);
     if (roles.length) {
-      await focus(d, 'roles', area(560, roles[roles.length - 1].y - 30, 870, 80), 0);
+      const r = roles[roles.length - 1];
+      await focus(d, 'roles', area(r.x - 920, r.y - 14, 1080, r.h + 28), 0);
       await d.click(roles[roles.length - 1], { moveSeconds: 1.0 });
       await d.wait(1.6);
       await d.key('Escape');
@@ -185,7 +202,8 @@ const scenes = {
 
   async ace_content(d) {
     beat(d, 'ace-content');
-    await focus(d, 'subjects', area(560, 100, 870, 360), 0);
+    const subjects = await d.findAll(/Open lessons/);
+    if (subjects.length) await focus(d, 'subjects', around(subjects, 12), 0);
     await d.moveTo(/^AS Mathematics/, 1.0);
     await d.wait(3.0);
   },
@@ -222,7 +240,14 @@ try {
     if (PREVIEW) {
       const mark = d.mark.bind(d);
       let n = 0;
-      d.mark = (label, extra) => { mark(label, extra); d.shot(join(STILLS, `${name}_${n++}_${label.replace(/[^a-z0-9]+/gi, '-')}.png`)); };
+      d.mark = async (label, extra) => {
+        mark(label, extra);
+        const b = extra?.box;
+        // Outline the camera box on the still, so placement can be checked.
+        if (b) await d.page.evaluate((b) => { const o = document.createElement('div'); o.id = '__box'; Object.assign(o.style, { position: 'fixed', left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px', outline: '4px solid #f2a900', zIndex: 99999, pointerEvents: 'none' }); document.body.appendChild(o); }, b);
+        await d.shot(join(STILLS, `${name}_${n++}_${label.replace(/[^a-z0-9]+/gi, '-')}.png`));
+        if (b) await d.page.evaluate(() => document.getElementById('__box')?.remove());
+      };
     }
     try {
       await d.wait(0.8);
