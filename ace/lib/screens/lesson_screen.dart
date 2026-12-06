@@ -448,7 +448,29 @@ class _QuestionCardState extends State<QuestionCard> {
             _TeacherReview(review: widget.review!),
             const SizedBox(height: 16),
           ],
-          if (_result == null)
+          if (_result == null && q['in_task'] == true)
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Ace.amberSoft,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.assignment_rounded, color: Ace.warn),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'This question is in a task your teacher has set. '
+                      'Hand the task in from your home page, then you can '
+                      'practise it here.',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else if (_result == null)
             ..._form()
           else
             Reveal(

@@ -6,6 +6,7 @@ import '../data/api.dart';
 import '../theme.dart';
 import '../widgets/effects.dart';
 import '../widgets/page.dart';
+import 'task_screen.dart';
 
 String _greeting() {
   final h = DateTime.now().hour;
@@ -22,8 +23,16 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late Future<Map<String, dynamic>> _me = AceApi.instance.me();
+  late Future<List<Map<String, dynamic>>> _tasks = _loadTasks();
 
-  void _reload() => setState(() => _me = AceApi.instance.me());
+  // Tasks are extra: if they fail to load, the rest of home still shows.
+  Future<List<Map<String, dynamic>>> _loadTasks() =>
+      AceApi.instance.myTasks().catchError((_) => <Map<String, dynamic>>[]);
+
+  void _reload() => setState(() {
+    _me = AceApi.instance.me();
+    _tasks = _loadTasks();
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +80,18 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           children: [
             if (schools.isEmpty) Reveal(child: _JoinSchool(onJoined: _reload)),
+            if (schools.isNotEmpty)
+              FutureBuilder<List<Map<String, dynamic>>>(
+                future: _tasks,
+                builder: (context, snap) {
+                  final tasks = snap.data ?? const [];
+                  if (tasks.isEmpty) return const SizedBox.shrink();
+                  return Reveal(
+                    delay: const Duration(milliseconds: 80),
+                    child: TasksSection(tasks: tasks, onChanged: _reload),
+                  );
+                },
+              ),
             for (final (si, stage) in const ['AS', 'A2'].indexed)
               if (channels.any((c) => c['stage'] == stage))
                 Reveal(

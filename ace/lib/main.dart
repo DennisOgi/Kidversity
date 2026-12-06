@@ -14,12 +14,17 @@ import 'screens/landing_screen.dart';
 import 'screens/lesson_screen.dart';
 import 'screens/sign_in_screen.dart';
 import 'screens/splash_screen.dart';
+import 'screens/task_screen.dart';
+import 'staff/assignment_detail_screen.dart';
+import 'staff/assignments_screen.dart';
 import 'staff/marking_screen.dart';
 import 'staff/overview_screen.dart';
 import 'staff/people_screen.dart';
 import 'staff/progress_screen.dart';
+import 'staff/quiz_builder_screen.dart';
 import 'staff/staff_ui.dart';
 import 'theme.dart';
+import 'widgets/calculator.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -99,6 +104,35 @@ final _router = GoRouter(
         userId: s.pathParameters['id']!,
       ),
     ),
+    GoRoute(
+      path: '/staff/assignments',
+      builder: (_, s) => AssignmentsScreen(
+        key: ValueKey(s.uri.query),
+        tab: s.uri.queryParameters['tab'] ?? 'assignments',
+      ),
+    ),
+    GoRoute(
+      path: '/staff/assignments/:id',
+      builder: (_, s) => AssignmentDetailScreen(
+        key: ValueKey(s.pathParameters['id']),
+        assignmentId: s.pathParameters['id']!,
+      ),
+    ),
+    GoRoute(
+      path: '/staff/quizzes/new',
+      builder: (_, s) => QuizBuilderScreen(
+        key: ValueKey(s.uri.query),
+        channelId: s.uri.queryParameters['channel'],
+        classId: s.uri.queryParameters['class'],
+      ),
+    ),
+    GoRoute(
+      path: '/staff/quizzes/:id',
+      builder: (_, s) => QuizBuilderScreen(
+        key: ValueKey(s.pathParameters['id']),
+        quizId: s.pathParameters['id'],
+      ),
+    ),
     GoRoute(path: '/staff/people', builder: (_, _) => const PeopleScreen()),
     GoRoute(path: '/staff/content', builder: (_, _) => const ContentScreen()),
     GoRoute(
@@ -116,10 +150,19 @@ final _router = GoRouter(
       ),
     ),
     GoRoute(
-      path: '/l/:id',
-      builder: (_, s) => LessonScreen(
+      path: '/t/:id',
+      builder: (_, s) => TaskScreen(
         key: ValueKey(s.pathParameters['id']),
-        lessonId: s.pathParameters['id']!,
+        assignmentId: s.pathParameters['id']!,
+      ),
+    ),
+    GoRoute(
+      path: '/l/:id',
+      builder: (_, s) => CalculatorHost(
+        child: LessonScreen(
+          key: ValueKey(s.pathParameters['id']),
+          lessonId: s.pathParameters['id']!,
+        ),
       ),
     ),
   ],

@@ -44,6 +44,11 @@ class _StaffOverviewScreenState extends State<StaffOverviewScreen> {
           icon: const Icon(Icons.refresh_rounded, size: 18),
           label: const Text('Refresh'),
         ),
+        OutlinedButton.icon(
+          onPressed: () => context.go('/staff/quizzes/new'),
+          icon: const Icon(Icons.post_add_rounded, size: 18),
+          label: const Text('Set work'),
+        ),
         FilledButton.icon(
           onPressed: () => context.go('/staff/marking'),
           icon: const Icon(Icons.rate_review_rounded, size: 18),

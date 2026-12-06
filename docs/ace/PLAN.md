@@ -54,8 +54,9 @@ Review workflow states: `draft → technical_check → subject_review → approv
 | 0 | Plan; ACE Supabase project; `ace/` app shell at `/ace` with ACE branding | **[built]** this batch |
 | 1 | Schema, private answer keys, versions, idempotent importer; starter content imported (4 channels, 8 lessons, 32 questions, 65 topics, 7 routes) | **[built]** this batch |
 | 2 | Learner flow: sign in, join school with a code, channel → lessons → lesson (LaTeX) → question; submit final answer + unit + workings; server numeric check; worked solution in practice; retry; saved attempts | **[built]** core this batch; uploads **[next]** |
-| 3 | Teacher review queue: rubric marking, comments, answer-release settings for assessments; approval workflow with audit | **[next]** |
-| 4 | School content studio: author with preview, CSV/JSON import with preview, school-private by default; quiz builder (manual + automatic from approved, explicit shortfall); assessment mode | **[next]** |
+| 3 | Teacher review queue: rubric marking, comments, answer-release settings for assessments; approval workflow with audit | **[built]** marking and release rules; approval workflow **[next]** |
+| 4 | Quizzes and assignments (pilot feedback, Dec 2026): classes with covered topics; question bank filtered by subject, paper, topic, kind and source, hiding questions a class has already had; quiz builder; assign to a class or students with open/due times, optional time limit, late work, calculator, shuffle and a results-release rule; learner tasks with a server-timed sitting, autosave and automatic hand-in; results grid per student × question linked to marking; on-screen scientific calculator (tasks and lessons) | **[built]** |
+| 4b | School content studio: author with preview, CSV/JSON import with preview, school-private by default; automatic quiz generation from approved items with explicit shortfall | **[next]** |
 | 5 | Acceptance: tenant isolation tests, answer-leak tests (no keys in responses or bundles), demo script for the six-step guide | **[next]** |
 | 6 | AI explanations grounded in the approved solution (OpenAI Responses or Claude, server-side), SymPy worker for algebraic answers, DOCX/PDF import, handwriting transcription, AI draft generation | **[later]** |
 

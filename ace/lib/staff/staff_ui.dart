@@ -36,15 +36,28 @@ class _NavItem {
   final String label;
   final IconData icon;
   final bool adminOnly;
-  const _NavItem(this.path, this.label, this.icon, {this.adminOnly = false});
+  final bool onPhones;
+  const _NavItem(
+    this.path,
+    this.label,
+    this.icon, {
+    this.adminOnly = false,
+    this.onPhones = true,
+  });
 }
 
 const _items = [
   _NavItem('/staff', 'Overview', Icons.space_dashboard_rounded),
+  _NavItem('/staff/assignments', 'Assignments', Icons.assignment_rounded),
   _NavItem('/staff/marking', 'Marking', Icons.rate_review_rounded),
   _NavItem('/staff/progress', 'Progress', Icons.grid_view_rounded),
   _NavItem('/staff/people', 'People', Icons.groups_rounded, adminOnly: true),
-  _NavItem('/staff/content', 'Content', Icons.auto_stories_rounded),
+  _NavItem(
+    '/staff/content',
+    'Content',
+    Icons.auto_stories_rounded,
+    onPhones: false,
+  ),
 ];
 
 /// Workspace frame for teachers and school admins: a navy sidebar on wide
@@ -57,6 +70,10 @@ class StaffShell extends StatefulWidget {
   final Widget child;
   final bool scroll;
 
+  /// Phones: a smaller header without the subtitle, for working screens
+  /// that need the height.
+  final bool dense;
+
   const StaffShell({
     super.key,
     required this.current,
@@ -65,6 +82,7 @@ class StaffShell extends StatefulWidget {
     this.subtitle,
     this.actions = const [],
     this.scroll = true,
+    this.dense = false,
   });
 
   @override
@@ -86,14 +104,16 @@ class _StaffShellState extends State<StaffShell> {
       builder: (context, info, _) {
         final items = [
           for (final i in _items)
-            if (!i.adminOnly || StaffSession.isAdmin) i,
+            if ((!i.adminOnly || StaffSession.isAdmin) && (wide || i.onPhones))
+              i,
         ];
+        final tight = !wide && widget.dense;
         final header = Padding(
           padding: EdgeInsets.fromLTRB(
             wide ? 36 : 16,
-            wide ? 32 : 18,
+            wide ? 32 : (tight ? 10 : 18),
             wide ? 36 : 16,
-            18,
+            tight ? 10 : 18,
           ),
           child: Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -108,13 +128,13 @@ class _StaffShellState extends State<StaffShell> {
                   Text(
                     widget.title,
                     style: GoogleFonts.spaceGrotesk(
-                      fontSize: wide ? 30 : 24,
+                      fontSize: wide ? 30 : (tight ? 20 : 24),
                       fontWeight: FontWeight.w700,
                       color: Ace.ink,
                       letterSpacing: -0.5,
                     ),
                   ),
-                  if (widget.subtitle != null)
+                  if (widget.subtitle != null && !tight)
                     Text(
                       widget.subtitle!,
                       style: const TextStyle(color: Ace.inkSoft),
@@ -166,7 +186,11 @@ class _StaffShellState extends State<StaffShell> {
             ),
           );
         }
-        final index = items.indexWhere((i) => i.path == widget.current);
+        final index = items.indexWhere(
+          (i) =>
+              widget.current == i.path ||
+              (i.path != '/staff' && widget.current.startsWith('${i.path}/')),
+        );
         return Scaffold(
           backgroundColor: const Color(0xFFF3F5FA),
           appBar: AppBar(
@@ -254,7 +278,12 @@ class _Sidebar extends StatelessWidget {
               ),
             ),
             for (final i in items)
-              _SideTile(item: i, selected: i.path == current),
+              _SideTile(
+                item: i,
+                selected:
+                    i.path == current ||
+                    (i.path != '/staff' && current.startsWith('${i.path}/')),
+              ),
             const Spacer(),
             Container(
               margin: const EdgeInsets.all(14),
@@ -723,3 +752,105 @@ class StaffAsync<T> extends StatelessWidget {
     );
   }
 }
+
+/// Ask before doing something that is hard to undo. Returns true on "yes".
+Future<bool> confirmAction(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String action,
+  bool danger = false,
+}) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text(title),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Text(body),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(c, false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          style: danger
+              ? FilledButton.styleFrom(backgroundColor: Ace.bad)
+              : null,
+          onPressed: () => Navigator.pop(c, true),
+          child: Text(action),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
+}
+
+void showMessage(BuildContext context, String text) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(behavior: SnackBarBehavior.floating, content: Text(text)),
+  );
+}
+
+/// A small rounded label.
+class Tag extends StatelessWidget {
+  final String label;
+  final Color color;
+  final Color? background;
+  final IconData? icon;
+
+  const Tag(
+    this.label, {
+    super.key,
+    this.color = Ace.inkSoft,
+    this.background,
+    this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: background ?? color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 13, color: color),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Plain words for question kinds.
+String kindLabel(String? kind) => switch (kind) {
+  'numeric' => 'Numeric',
+  'multiple_choice' => 'Multiple choice',
+  'constructed_response' => 'Written',
+  _ => 'Question',
+};
+
+IconData kindIcon(String? kind) => switch (kind) {
+  'numeric' => Icons.pin_rounded,
+  'multiple_choice' => Icons.radio_button_checked_rounded,
+  _ => Icons.edit_note_rounded,
+};

@@ -274,7 +274,9 @@ class _QueueTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${item['stage']} $subject · ${item['lesson'] ?? ''}',
+                      item['assignment'] != null
+                          ? '${item['stage']} $subject · Assignment: ${item['assignment']}'
+                          : '${item['stage']} $subject · ${item['lesson'] ?? ''}',
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 12.5,
@@ -309,7 +311,9 @@ class _QueueTile extends StatelessWidget {
                           ),
                         const Spacer(),
                         Text(
-                          'Attempt ${item['attempt_no']}',
+                          item['assignment_id'] != null
+                              ? 'Set work'
+                              : 'Attempt ${item['attempt_no']}',
                           style: TextStyle(
                             fontSize: 12,
                             color: selected
