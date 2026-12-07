@@ -73,6 +73,13 @@ tmp_seed_parts*/
 # never commit them.
 /ACE_A_Level_Integration_Starter/
 /ACE_*Starter*/
+/ACE_*Content_Pack*/
+/ACE_*Content_Pack*.zip
+# The pack unzipped at the root (answer keys in data/questions_private.json).
+/data/
+/tools/
+/READ_ME_FIRST.txt
+/VALIDATION.txt
 
 # ACE demo credentials (local only)
 /ace/demo/*.local.md

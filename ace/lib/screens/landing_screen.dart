@@ -751,9 +751,11 @@ class _SchoolPoints extends StatelessWidget {
       'A correct final answer never earns full marks on its own. Written working goes to the teacher.',
     ),
     (
-      Icons.lock_rounded,
-      'Your school, your content',
-      'Schools add their own questions and quizzes, kept private to the school.',
+      Icons.assignment_rounded,
+      'Set quizzes in minutes',
+      'Tick the topics your class has covered, build a quiz from the question '
+          'bank and assign it with a start date, due date and optional time '
+          'limit. Students see it on their dashboard.',
     ),
     (
       Icons.insights_rounded,

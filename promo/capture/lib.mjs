@@ -165,7 +165,7 @@ export class Director {
         };
       }),
     );
-    const match = (l) => (text instanceof RegExp ? text.test(l) : l.includes(text));
+    const match = (l) => (typeof text === 'function' ? text(l) : text instanceof RegExp ? text.test(l) : l.includes(text));
     return nodes
       .filter((n) => n.w > 0 && n.h > 0 && n.w * n.h < 0.4 * VIEWPORT.width * VIEWPORT.height && match(n.label) && (!role || n.role === role))
       .sort((a, b) => a.w * a.h - b.w * b.h); // smallest (most specific) first

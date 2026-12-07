@@ -2,6 +2,7 @@
 // server responses) at phone and desktop sizes. Any exception or layout
 // overflow fails the test.
 import 'package:ace_app/data/api.dart';
+import 'package:ace_app/screens/lesson_screen.dart';
 import 'package:ace_app/screens/task_screen.dart';
 import 'package:ace_app/staff/assignment_detail_screen.dart';
 import 'package:ace_app/staff/assignments_screen.dart';
@@ -248,6 +249,30 @@ class FakeApi extends AceApi {
     ],
   };
 
+  String? submittedOption;
+
+  @override
+  Future<Map<String, dynamic>> submit({
+    required String questionId,
+    num? finalAnswer,
+    String? unit,
+    String? working,
+    String? option,
+  }) async {
+    submittedOption = option;
+    return {
+      'attempt_id': 'at1',
+      'attempt_no': 1,
+      'final_answer_status': option == 'D' ? 'option_match' : 'option_wrong',
+      'marking_state': 'final_answer_checked',
+      'feedback': {
+        'correct_answer': 'D. 3.333 %',
+        'worked_solution': ['Divide 0.1 by 3.0.', 'Multiply by 100.'],
+        'max_marks': 1,
+      },
+    };
+  }
+
   @override
   Future<Map<String, dynamic>> saveAnswers(
     String id,
@@ -437,6 +462,47 @@ void main() {
         expect(find.text('2/2'), findsOneWidget);
         expect(find.text('Being marked'), findsOneWidget);
         expect(find.text('Nicely set out.'), findsOneWidget);
+        await _done(tester);
+      });
+
+      testWidgets('practice multiple choice', (tester) async {
+        await _show(
+          tester,
+          const Scaffold(
+            body: SingleChildScrollView(
+              padding: EdgeInsets.all(16),
+              child: QuestionCard(
+                number: 1,
+                color: Ace.physics,
+                question: {
+                  'id': 'ACE26-P01-S01-02-MC',
+                  'kind': 'multiple_choice',
+                  'prompt_markdown':
+                      'A time is (3.0 ± 0.1) s. Find the percentage uncertainty.',
+                  'options': [
+                    {'label': 'A', 'text': '9.999 %'},
+                    {'label': 'B', 'text': '1.667 %'},
+                    {'label': 'C', 'text': '6.666 %'},
+                    {'label': 'D', 'text': '3.333 %'},
+                  ],
+                  'max_marks': 1,
+                  'attempts': 0,
+                },
+              ),
+            ),
+          ),
+          size: size,
+        );
+        // No working box for multiple choice; Check is off until a pick.
+        expect(find.text('Working'), findsNothing);
+        await tester.tap(find.text('3.333 %'));
+        await tester.pump();
+        await tester.tap(find.text('Check answer'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 600));
+        expect(api.submittedOption, 'D');
+        expect(find.text('Correct.'), findsOneWidget);
+        expect(find.textContaining('Method marks'), findsNothing);
         await _done(tester);
       });
 

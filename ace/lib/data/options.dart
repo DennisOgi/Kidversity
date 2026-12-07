@@ -44,3 +44,49 @@ String excerpt(String text, [int max = 220]) {
   if (space > max * 0.6) cut = cut.substring(0, space);
   return '${cut.trimRight()}…';
 }
+
+/// [text] with its `$…$` maths turned into plain characters, for places that
+/// cannot render maths, such as tooltips: `$f^{-1}(x)$` becomes `f^-1(x)`.
+String plainMath(String text) {
+  const symbols = {
+    'times': '×',
+    'cdot': '·',
+    'div': '÷',
+    'pm': '±',
+    'le': '≤',
+    'leq': '≤',
+    'ge': '≥',
+    'geq': '≥',
+    'ne': '≠',
+    'neq': '≠',
+    'approx': '≈',
+    'sqrt': '√',
+    'pi': 'π',
+    'theta': 'θ',
+    'alpha': 'α',
+    'beta': 'β',
+    'lambda': 'λ',
+    'mu': 'μ',
+    'omega': 'ω',
+    'Delta': 'Δ',
+    'infty': '∞',
+    'degree': '°',
+    'circ': '°',
+  };
+  var s = text.replaceAll(r'$', '');
+  final frac = RegExp(r'\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}');
+  while (frac.hasMatch(s)) {
+    s = s.replaceAllMapped(frac, (m) => '(${m[1]})/(${m[2]})');
+  }
+  s = s.replaceAllMapped(
+    RegExp(r'\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}'),
+    (m) => m[1]!,
+  );
+  s = s.replaceAll(RegExp(r'\\(left|right)'), '');
+  s = s.replaceAllMapped(
+    RegExp(r'\\([A-Za-z]+)'),
+    (m) => symbols[m[1]] ?? m[1]!,
+  );
+  s = s.replaceAll(RegExp(r'\\[,;!: ]'), ' ').replaceAll(RegExp(r'[{}]'), '');
+  return s.replaceAll(RegExp(r'\s+'), ' ').trim();
+}

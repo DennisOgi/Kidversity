@@ -16,7 +16,7 @@ export type Visual =
   | { kind: 'montage' }
   | { kind: 'diagram'; step: 1 | 2 | 3 | 4 }
   | { kind: 'outro'; step: 1 | 2 }
-  | { kind: 'aceIntro' }
+  | { kind: 'aceIntro'; sub?: string }
   | { kind: 'aceOutro' };
 
 export type Beat = { id: string; text: string; visual: Visual };
@@ -524,7 +524,167 @@ export const ace: Video = {
   ],
 };
 
-export const videos: Video[] = [main, student, teacher, parent, ace];
+// --- ACE: setting work (teachers) ------------------------------------------------
+
+const aceWelcome: Beat = { id: 'ace-welcome', text: 'Welcome to ACE. Advance, conquer, excel.', visual: { kind: 'aceIntro' } };
+
+export const aceTeacher: Video = {
+  id: 'aceTeacher',
+  title: 'ACE for teachers: quizzes and assignments',
+  role: 'aceStaff',
+  chapters: [
+    {
+      title: 'Welcome',
+      promise: 'Set exam-style work in minutes',
+      role: 'aceStaff',
+      beats: [
+        { ...aceWelcome, visual: { kind: 'aceIntro', sub: 'For teachers · Quizzes and assignments' } },
+        {
+          id: 'set-what',
+          text: 'ACE has a bank of more than a thousand Cambridge-style questions, sorted by syllabus topic and subtopic. Build a quiz from them, set it for a class, and follow every answer as it comes in.',
+          visual: clip('ace_assignments', 'set-what'),
+        },
+      ],
+    },
+    {
+      title: 'Build a quiz',
+      promise: 'From the question bank, by topic and subtopic',
+      role: 'aceStaff',
+      beats: [
+        {
+          id: 'set-builder',
+          text: 'Choose New quiz, then the subject and the class. The topics your class has already covered are ticked for you, so the bank only shows questions they are ready for.',
+          visual: clip('ace_builder', 'set-builder'),
+        },
+        {
+          id: 'set-subtopics',
+          text: 'Open a topic to narrow it down to its subtopics. Every question shows its subtopic and paper, and ACE flags the ones this class has already been set.',
+          visual: clip('ace_builder', 'set-subtopics'),
+        },
+        {
+          id: 'set-pick',
+          text: 'Add the questions you want with the plus button. Your quiz builds up as you go, with the marks added up for you. Then give it a title.',
+          visual: clip('ace_builder', 'set-pick'),
+        },
+        {
+          id: 'set-assign',
+          text: 'Choose Assign. Pick when it opens and when it is due, add a time limit for a timed test, allow the calculator, and decide when students see their results.',
+          visual: clip('ace_builder', 'set-assign'),
+        },
+      ],
+    },
+    {
+      title: 'Follow the work',
+      promise: 'Every student, every question',
+      role: 'aceStaff',
+      beats: [
+        {
+          id: 'set-follow',
+          text: 'Assignments lists your work as open, scheduled or closed: how many have handed in, who is working on it now, and what is left to mark.',
+          visual: clip('ace_assignments', 'set-follow'),
+        },
+        {
+          id: 'set-detail',
+          text: 'Open one to see the whole class, question by question. Multiple choice marks itself. Written answers go to Marking, where you award the method marks.',
+          visual: clip('ace_assignments', 'set-detail'),
+        },
+        {
+          id: 'set-release',
+          text: 'When the marking is done, release the results. Students see their marks, your comments and the worked solutions.',
+          visual: clip('ace_assignments', 'set-release'),
+        },
+      ],
+    },
+    {
+      title: 'Get started',
+      promise: 'kidversity.app/ace',
+      role: 'ace',
+      beats: [
+        {
+          id: 'set-close',
+          text: "That's setting work in ACE. Sign in at kidversity dot app slash ace, open Assignments, and build your first quiz.",
+          visual: { kind: 'aceOutro' },
+        },
+      ],
+    },
+  ],
+};
+
+// --- ACE: tasks and practice (students) ------------------------------------------
+
+export const aceStudent: Video = {
+  id: 'aceStudent',
+  title: 'ACE for students: tasks and practice',
+  role: 'ace',
+  chapters: [
+    {
+      title: 'Welcome',
+      promise: 'Work from your teacher, and practice of your own',
+      role: 'ace',
+      beats: [
+        { ...aceWelcome, visual: { kind: 'aceIntro', sub: 'For students · Tasks and practice' } },
+        {
+          id: 'task-home',
+          text: 'Work your teacher sets appears on your home, under Set by your teacher. Each task shows the subject, how many questions, any time limit, and when it is due.',
+          visual: clip('ace_tasks', 'task-home'),
+        },
+      ],
+    },
+    {
+      title: 'Do a task',
+      promise: 'Answer, show your working, hand in',
+      role: 'ace',
+      beats: [
+        {
+          id: 'task-intro',
+          text: 'Before you start, ACE tells you everything: the marks, the time limit, the due date, and whether you can use the calculator. A timed task starts its clock when you press Start.',
+          visual: clip('ace_tasks', 'task-intro'),
+        },
+        {
+          id: 'task-answer',
+          text: 'Tap an answer for multiple choice. For written questions, show your working one step per line, just like the exam. Your answers save as you go.',
+          visual: clip('ace_tasks', 'task-answer'),
+        },
+        {
+          id: 'task-calc',
+          text: 'Need the calculator? Open it on screen, work it out, and carry on.',
+          visual: clip('ace_tasks', 'task-calc'),
+        },
+        {
+          id: 'task-handin',
+          text: "When you're done, hand in. Multiple choice is marked straight away, and your teacher marks the written answers.",
+          visual: clip('ace_tasks', 'task-handin'),
+        },
+      ],
+    },
+    {
+      title: 'Practise in lessons',
+      promise: 'Checked the moment you answer',
+      role: 'ace',
+      beats: [
+        {
+          id: 'task-practice',
+          text: 'In lessons, multiple choice practice is checked as soon as you choose. Get it wrong, and the answer and how to get there appear right below.',
+          visual: clip('ace_lesson_mc', 'task-practice'),
+        },
+      ],
+    },
+    {
+      title: 'Get started',
+      promise: 'kidversity.app/ace',
+      role: 'ace',
+      beats: [
+        {
+          id: 'task-close',
+          text: "That's ACE. Check your home for work from your teacher, and practise a little every day.",
+          visual: { kind: 'aceOutro' },
+        },
+      ],
+    },
+  ],
+};
+
+export const videos: Video[] = [main, student, teacher, parent, ace, aceTeacher, aceStudent];
 
 /** Labels shown beside the part of the screen the camera moves to. */
 export const callouts: Record<string, string> = {
@@ -548,6 +708,19 @@ export const callouts: Record<string, string> = {
   'ace_people:code': 'Join code',
   'ace_people:roles': 'Change role',
   'ace_content:subjects': "As students see them",
+  'ace_assignments:list': 'Open · Scheduled · Closed',
+  'ace_assignments:grid': 'Every student, every question',
+  'ace_assignments:release': 'Results go to students',
+  'ace_builder:scope': 'Topics this class has covered',
+  'ace_builder:subtopics': 'Narrow to subtopics',
+  'ace_builder:quiz': 'Your quiz so far',
+  'ace_builder:assign': 'Timing, calculator, results',
+  'ace_tasks:tasks': 'Set by your teacher',
+  'ace_tasks:rules': 'Know the rules before you start',
+  'ace_tasks:timer': 'Time left',
+  'ace_tasks:calc': 'On-screen calculator',
+  'ace_tasks:result': 'Marked straight away',
+  'ace_lesson_mc:feedback': 'Checked as you choose',
   'student_home:next': 'Your next step',
   'student_home:stats': 'Level, XP and streak',
   'student_home:today': 'Work from your teacher',
@@ -596,6 +769,10 @@ export const clipUrls: Record<string, string> = {
   ace_progress: 'kidversity.app/ace/staff/progress',
   ace_people: 'kidversity.app/ace/staff/people',
   ace_content: 'kidversity.app/ace/staff/content',
+  ace_assignments: 'kidversity.app/ace/staff/assignments',
+  ace_builder: 'kidversity.app/ace/staff/quizzes/new',
+  ace_tasks: 'kidversity.app/ace',
+  ace_lesson_mc: 'kidversity.app/ace/l/math-as-derivatives',
   student_home: 'kidversity.app/student/path',
   student_lesson: 'kidversity.app/student/mandarin',
   student_labs: 'kidversity.app/student/practice',

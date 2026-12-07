@@ -135,3 +135,31 @@ and leave half a second of silence at the start and end of each file. Say
 | `ace-content.wav` | And Content shows your school's subjects, exactly as students see them. | recorded 5.1 s |
 | `ace-close.wav` | That's ACE. Visit kidversity dot app slash ace, create your account, and enter your school code to begin. | recorded 8.3 s |
 
+## ACE for teachers: quizzes and assignments (1:55) · folder `voice/aceTeacher/`
+
+| File | Line | Now |
+|---|---|---|
+| `ace-welcome.wav` | Welcome to ACE. Advance, conquer, excel. | recorded 5.1 s |
+| `set-what.wav` | ACE has a bank of more than a thousand Cambridge-style questions, sorted by syllabus topic and subtopic. Build a quiz from them, set it for a class, and follow every answer as it comes in. | recorded 12.9 s |
+| `set-builder.wav` | Choose New quiz, then the subject and the class. The topics your class has already covered are ticked for you, so the bank only shows questions they are ready for. | recorded 10.8 s |
+| `set-subtopics.wav` | Open a topic to narrow it down to its subtopics. Every question shows its subtopic and paper, and ACE flags the ones this class has already been set. | recorded 10.3 s |
+| `set-pick.wav` | Add the questions you want with the plus button. Your quiz builds up as you go, with the marks added up for you. Then give it a title. | recorded 9.3 s |
+| `set-assign.wav` | Choose Assign. Pick when it opens and when it is due, add a time limit for a timed test, allow the calculator, and decide when students see their results. | recorded 10.7 s |
+| `set-follow.wav` | Assignments lists your work as open, scheduled or closed: how many have handed in, who is working on it now, and what is left to mark. | recorded 9.2 s |
+| `set-detail.wav` | Open one to see the whole class, question by question. Multiple choice marks itself. Written answers go to Marking, where you award the method marks. | recorded 11.3 s |
+| `set-release.wav` | When the marking is done, release the results. Students see their marks, your comments and the worked solutions. | recorded 7.9 s |
+| `set-close.wav` | That's setting work in ACE. Sign in at kidversity dot app slash ace, open Assignments, and build your first quiz. | recorded 8.3 s |
+
+## ACE for students: tasks and practice (1:35) · folder `voice/aceStudent/`
+
+| File | Line | Now |
+|---|---|---|
+| `ace-welcome.wav` | Welcome to ACE. Advance, conquer, excel. | recorded 5.1 s |
+| `task-home.wav` | Work your teacher sets appears on your home, under Set by your teacher. Each task shows the subject, how many questions, any time limit, and when it is due. | recorded 11.4 s |
+| `task-intro.wav` | Before you start, ACE tells you everything: the marks, the time limit, the due date, and whether you can use the calculator. A timed task starts its clock when you press Start. | recorded 12.6 s |
+| `task-answer.wav` | Tap an answer for multiple choice. For written questions, show your working one step per line, just like the exam. Your answers save as you go. | recorded 11.1 s |
+| `task-calc.wav` | Need the calculator? Open it on screen, work it out, and carry on. | recorded 6.1 s |
+| `task-handin.wav` | When you're done, hand in. Multiple choice is marked straight away, and your teacher marks the written answers. | recorded 7.9 s |
+| `task-practice.wav` | In lessons, multiple choice practice is checked as soon as you choose. Get it wrong, and the answer and how to get there appear right below. | recorded 9.2 s |
+| `task-close.wav` | That's ACE. Check your home for work from your teacher, and practise a little every day. | recorded 6.4 s |
+

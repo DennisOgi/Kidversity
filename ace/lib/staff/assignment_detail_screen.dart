@@ -570,7 +570,7 @@ class _ResultsGrid extends StatelessWidget {
           SizedBox(
             width: _cellW,
             child: Tooltip(
-              message: excerpt('${q['prompt'] ?? ''}', 120),
+              message: excerpt(plainMath('${q['prompt'] ?? ''}'), 120),
               child: Center(child: _Head('Q${q['position']}')),
             ),
           ),

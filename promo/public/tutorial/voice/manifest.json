@@ -99,5 +99,27 @@
   "ace-people": 10.354,
   "ace-content": 5.114,
   "ace-close": 8.264
+ },
+ "aceTeacher": {
+  "ace-welcome": 5.054,
+  "set-what": 12.899,
+  "set-builder": 10.794,
+  "set-subtopics": 10.319,
+  "set-pick": 9.344,
+  "set-assign": 10.674,
+  "set-follow": 9.174,
+  "set-detail": 11.349,
+  "set-release": 7.924,
+  "set-close": 8.264
+ },
+ "aceStudent": {
+  "ace-welcome": 5.054,
+  "task-home": 11.429,
+  "task-intro": 12.574,
+  "task-answer": 11.069,
+  "task-calc": 6.144,
+  "task-handin": 7.889,
+  "task-practice": 9.224,
+  "task-close": 6.369
  }
 }

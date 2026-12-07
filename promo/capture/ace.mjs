@@ -27,6 +27,7 @@ async function focus(d, name, target, pad = 12) {
 }
 const beat = (d, id) => d.mark(`beat:${id}`);
 const area = (x, y, w, h) => ({ x, y, w, h });
+const b2 = (b) => b.y + b.h; // bottom edge
 /** The smallest box around [boxes], grown by [pad]. */
 function around(boxes, pad = 14) {
   const xs = boxes.flatMap((b) => [b.x, b.x + b.w]);
@@ -207,6 +208,186 @@ const scenes = {
     await d.moveTo(/^AS Mathematics/, 1.0);
     await d.wait(3.0);
   },
+
+  // --- Setting work (teachers) ---------------------------------------------------
+
+  async ace_assignments(d) {
+    beat(d, 'set-what');
+    const cards = await d.findAll(/handed in/, { role: 'progressbar' });
+    if (cards.length) await focus(d, 'list', around(cards, 10), 0);
+    await d.moveTo(cards[0] ?? area(700, 300, 10, 10), 1.2);
+    await d.wait(2.0);
+    await d.moveTo(cards[1] ?? area(700, 450, 10, 10), 1.0);
+    await d.wait(1.6);
+    beat(d, 'set-follow');
+    const first = cards[0];
+    if (first) {
+      await focus(d, 'progress', area(first.x + first.w - 360, first.y, 360, first.h), 0);
+      await d.moveTo(area(first.x + first.w - 250, first.y + 40, 10, 10), 1.0);
+    }
+    await d.wait(2.4);
+    await d.moveTo(area(first.x + 330, first.y + 100, 10, 10), 0.9);
+    await d.wait(1.6);
+    beat(d, 'set-detail');
+    await d.click(first, { moveSeconds: 0.8 });
+    await d.wait(1.4);
+    const qs = await d.findAll(/^Q\d · /);
+    if (qs.length) await focus(d, 'grid', around(qs, 16), 0);
+    await d.moveTo(qs.find((q) => /to mark/.test(q.label)) ?? area(900, 650, 10, 10), 1.2);
+    await d.wait(2.6);
+    beat(d, 'set-release');
+    const rel = await d.find('Release results');
+    await focus(d, 'release', rel, 14);
+    await d.click(rel, { moveSeconds: 1.0 });
+    await d.wait(1.6);
+    const ok = (await d.findAll(/^Release results$/)).sort((a, b) => b.y - a.y)[0];
+    if (ok) await d.click(ok, { moveSeconds: 0.8 });
+    await d.wait(2.4);
+  },
+
+  async ace_builder(d) {
+    beat(d, 'set-builder');
+    await d.wait(1.2);
+    const tops = (await d.findAll(/^(Covered by this class )?1\.\d /, { role: 'checkbox' })).sort((x, y) => x.y - y.y);
+    if (tops.length) await focus(d, 'scope', around(tops, 10), 0);
+    const covered = tops.filter((t) => t.label.startsWith('Covered'));
+    await d.moveTo(covered[0] ?? tops[0], 1.0);
+    await d.wait(1.0);
+    await d.moveTo(covered.at(-1) ?? tops[0], 1.0);
+    await d.wait(1.6);
+    beat(d, 'set-subtopics');
+    // Open topic 1.1 with its chevron, then untick its first subtopic.
+    const t = covered[0] ?? tops[0];
+    await d.click(area(t.x + t.w + 8, t.y + t.h / 2 - 12, 24, 24), { moveSeconds: 0.8 });
+    await d.wait(1.2);
+    const next = (await d.findAll(/^(Covered by this class )?1\.2 /, { role: 'checkbox' }))[0];
+    const subs = (await d.findAll(/(?:)/, { role: 'checkbox' }))
+      .filter((c) => c.y > t.y + t.h - 2 && (!next || c.y < next.y) && c.x > t.x)
+      .sort((x, y) => x.y - y.y);
+    if (subs.length) {
+      await focus(d, 'subtopics', around(subs, 10), 0);
+      await d.wait(1.0);
+      await d.click(subs[0], { moveSeconds: 0.8 });
+    }
+    await d.wait(1.0);
+    // Point at a question's tags: subtopic, paper, and whether it was set.
+    const rows0 = (await d.findAll(/^Add to quiz/, { role: 'group' })).sort((x, y) => x.y - y.y);
+    if (rows0[0]) await d.moveTo(area(rows0[0].x + 200, rows0[0].y + rows0[0].h - 40, 10, 10), 1.0);
+    await d.wait(1.6);
+    beat(d, 'set-pick');
+    for (let i = 0; i < 4; i++) {
+      const rows = (await d.findAll(/^Add to quiz.*Not yet assigned/, { role: 'group' }))
+        .filter((r) => r.y > 300 && r.y < 800)
+        .sort((x, y) => x.y - y.y);
+      const r = rows[i] ?? rows[0];
+      if (!r) break;
+      await d.click(area(r.x + 22, r.y + 22, 20, 20), { moveSeconds: 0.6 });
+      await d.wait(0.4);
+    }
+    await focus(d, 'quiz', area(1056, 95, 380, 560), 0);
+    await d.click('Quiz title', { moveSeconds: 0.9 });
+    await d.type('Quadratics and functions check', { cps: 16 });
+    await d.wait(1.0);
+    beat(d, 'set-assign');
+    await d.click(/^Assign$/, { moveSeconds: 0.9 });
+    await d.wait(1.4);
+    const lim = await d.find(/Time limit/);
+    await focus(d, 'assign', area(430, lim.y - 76, 600, 900 - (lim.y - 76) - 22), 0);
+    await d.click(lim, { moveSeconds: 0.9 });
+    await d.wait(0.8);
+    await d.click(/^30 min$/, { moveSeconds: 0.7 });
+    await d.wait(1.0);
+    await d.moveTo(/Allow calculator/, 0.9);
+    await d.wait(1.2);
+    await d.moveTo(/^Assign to/, 0.9);
+    await d.wait(1.0);
+    await d.click(/^Assign to/, { moveSeconds: 0.3 });
+    await d.wait(2.4);
+  },
+
+  // --- Tasks and practice (students) ---------------------------------------------
+
+  async ace_tasks(d) {
+    beat(d, 'task-home');
+    await d.wait(0.6);
+    await d.scrollTo(/Kinematics: suvat practice/, { y: 380, seconds: 1.4 });
+    const rows = await d.findAll(/(To do|Results ready|Upcoming|Handed in).*(Start|See results|Continue|Opens)?/, { role: 'button' });
+    const tasks = rows.filter((r) => r.w > 600 && r.h < 140);
+    if (tasks.length) await focus(d, 'tasks', around(tasks, 10), 0);
+    await d.moveTo(tasks[0] ?? area(700, 420, 10, 10), 1.0);
+    await d.wait(3.0);
+    beat(d, 'task-intro');
+    const kin = await d.find(/^Kinematics: suvat practice/);
+    await d.click(area(kin.x + kin.w - 80, kin.y + kin.h / 2 - 10, 40, 20), { moveSeconds: 0.9 });
+    await d.wait(1.4);
+    await focus(d, 'rules', area(178, 228, 1084, 340), 0);
+    await d.wait(3.2);
+    await d.click(/^Start the \d+ min timer$/, { moveSeconds: 1.0 });
+    await d.wait(1.4);
+    beat(d, 'task-answer');
+    const b = (await d.findAll(/^B\b/)).sort((x, y) => x.y - y.y)[0];
+    if (b) await d.click(b, { moveSeconds: 0.9 });
+    await d.wait(1.0);
+    await d.click(/^Next$/, { moveSeconds: 0.9 });
+    await d.wait(1.0);
+    await d.click(/One step per line/, { moveSeconds: 0.8 });
+    await d.type('a = (19 - 4) / 6 = 2.5 m s^-2', { cps: 18 });
+    await d.key('Enter');
+    await d.type('s = (4 + 19)/2 × 6', { cps: 16 });
+    await d.wait(0.6);
+    beat(d, 'task-calc');
+    await d.click(/^Calculator$/, { moveSeconds: 0.9 });
+    await d.wait(1.0);
+    await focus(d, 'calc', area(1080, 335, 350, 490), 0);
+    // (4 + 19) ÷ 2 × 6, the distance.
+    for (const k of ['(', '4', '+', '1', '9', ')', '÷', '2', '×', '6', '=']) {
+      const key = (await d.findAll((l) => l === k)).find((n) => n.x > 1080);
+      if (key) await d.click(key, { moveSeconds: 0.3, settle: 0.12 });
+    }
+    await d.wait(1.6);
+    await d.click(/Hide calculator|Close calculator/, { moveSeconds: 0.7 });
+    await d.click(area(900, 300, 10, 10), { moveSeconds: 0.7, settle: 0.2 });
+    await d.key('Control+End');
+    await d.key('Enter');
+    await d.type('s = 69 m', { cps: 12 });
+    await d.wait(0.6);
+    beat(d, 'task-handin');
+    await d.click(/^Next$/, { moveSeconds: 0.8 });
+    await d.wait(0.8);
+    const c = (await d.findAll(/^C\b/)).sort((x, y) => x.y - y.y)[0];
+    if (c) await d.click(c, { moveSeconds: 0.8 });
+    await d.wait(0.8);
+    const hands = (await d.findAll(/^Hand in$/)).sort((x, y) => b2(y) - b2(x));
+    await d.click(hands[0] ?? /^Hand in$/, { moveSeconds: 0.9 });
+    await d.wait(1.0);
+    const confirm = (await d.findAll(/^Hand in$/)).sort((x, y) => b2(y) - b2(x))[0];
+    if (confirm) await d.click(confirm, { moveSeconds: 0.7 });
+    await d.wait(1.8);
+    await focus(d, 'result', area(170, 70, 1100, 260), 0);
+    await d.wait(2.6);
+  },
+
+  async ace_lesson_mc(d) {
+    beat(d, 'task-practice');
+    await d.scrollTo(/Check answer/, { y: 720, seconds: 1.8 });
+    await d.wait(0.6);
+    const pick = async (letter) =>
+      (await d.findAll(new RegExp(`^${letter}\\b`))).sort((x, y) => y.y - x.y)[0];
+    const b = await pick('B');
+    if (b) await d.click(b, { moveSeconds: 0.9 });
+    await d.click(/^Check answer$/, { moveSeconds: 0.8 });
+    await d.wait(0.8);
+    await d.scroll(240, 1.2);
+    const again = await d.find(/^Try again$/);
+    await focus(d, 'feedback', area(180, again.y - 330, 1080, 380), 0);
+    await d.wait(2.6);
+    await d.click(again, { moveSeconds: 0.9 });
+    await d.wait(0.6);
+    const dd = await pick('D');
+    if (dd) await d.click(dd, { moveSeconds: 0.9 });
+    await d.click(/^Check answer$/, { moveSeconds: 0.8 });
+    await d.wait(2.4);
+  },
 };
 
 const views = {
@@ -220,6 +401,10 @@ const views = {
   ace_progress: '/staff/progress',
   ace_people: '/staff/people',
   ace_content: '/staff/content',
+  ace_assignments: '/staff/assignments',
+  ace_builder: '/staff/quizzes/new?class=k1',
+  ace_tasks: '/',
+  ace_lesson_mc: '/l/math-as-derivatives',
 };
 
 const pick = process.argv.slice(2);

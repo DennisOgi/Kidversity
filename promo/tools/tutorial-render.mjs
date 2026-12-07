@@ -12,6 +12,8 @@ const all = {
   teacher: ['TutorialTeacher', 'kidversity-for-teachers'],
   parent: ['TutorialParent', 'kidversity-for-parents'],
   ace: ['TutorialAce', 'ace-getting-started'],
+  aceTeacher: ['TutorialAceTeacher', 'ace-for-teachers'],
+  aceStudent: ['TutorialAceStudent', 'ace-for-students'],
 };
 const pick = process.argv.slice(2);
 execFileSync(process.execPath, [join(ROOT, 'tools', 'tutorial-sync.mjs')], { stdio: 'inherit', cwd: ROOT });

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/api.dart';
+import '../data/options.dart';
 import '../theme.dart';
+import '../widgets/choice_tile.dart';
 import '../widgets/effects.dart';
 import '../widgets/math_text.dart';
 import '../widgets/page.dart';
@@ -339,7 +341,12 @@ class _QuestionCardState extends State<QuestionCard> {
   Map<String, dynamic>? _result;
   late int _attempts = (widget.question['attempts'] as num?)?.toInt() ?? 0;
 
+  String? _option;
+
   bool get _numeric => widget.question['kind'] == 'numeric';
+  late final List<Choice> _choices = parseChoices(widget.question['options']);
+  bool get _choice =>
+      widget.question['kind'] == 'multiple_choice' && _choices.isNotEmpty;
 
   @override
   void initState() {
@@ -367,7 +374,11 @@ class _QuestionCardState extends State<QuestionCard> {
         return;
       }
     }
-    if (value == null && _working.text.trim().isEmpty) {
+    if (_choice && _option == null) {
+      setState(() => _error = 'Choose an answer.');
+      return;
+    }
+    if (!_choice && value == null && _working.text.trim().isEmpty) {
       setState(
         () => _error = _numeric
             ? 'Give a final answer, your working, or both.'
@@ -384,7 +395,8 @@ class _QuestionCardState extends State<QuestionCard> {
         questionId: widget.question['id'] as String,
         finalAnswer: value,
         unit: _numeric ? _unit.text : null,
-        working: _working.text,
+        working: _choice ? null : _working.text,
+        option: _choice ? _option : null,
       );
       setState(() {
         _result = r;
@@ -401,6 +413,7 @@ class _QuestionCardState extends State<QuestionCard> {
     _result = null;
     _answer.clear();
     _working.clear();
+    _option = null;
     _error = null;
   });
 
@@ -415,14 +428,16 @@ class _QuestionCardState extends State<QuestionCard> {
         children: [
           Row(
             children: [
-              Text(
-                'Question ${widget.number}',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: widget.color,
+              Expanded(
+                child: Text(
+                  'Question ${widget.number}',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: widget.color,
+                  ),
                 ),
               ),
-              const Spacer(),
               if (_attempts > 0)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
@@ -486,7 +501,36 @@ class _QuestionCardState extends State<QuestionCard> {
     );
   }
 
-  List<Widget> _form() => [
+  List<Widget> _form() => _choice ? _choiceForm() : _writtenForm();
+
+  List<Widget> _choiceForm() => [
+    for (final c in _choices)
+      ChoiceTile(
+        choice: c,
+        selected: _option == c.label,
+        color: widget.color,
+        onTap: _busy
+            ? null
+            : () => setState(() {
+                _option = _option == c.label ? null : c.label;
+                _error = null;
+              }),
+      ),
+    if (_error != null) ...[
+      const SizedBox(height: 4),
+      Text(_error!, style: const TextStyle(color: Ace.bad)),
+    ],
+    const SizedBox(height: 10),
+    Align(
+      alignment: Alignment.centerRight,
+      child: FilledButton(
+        onPressed: _busy || _option == null ? null : _submit,
+        child: Text(_busy ? 'Checking…' : 'Check answer'),
+      ),
+    ),
+  ];
+
+  List<Widget> _writtenForm() => [
     Row(
       children: [
         const Expanded(
@@ -603,8 +647,21 @@ class _Feedback extends StatelessWidget {
     final fb = Map<String, dynamic>.from(
       result['feedback'] as Map? ?? const {},
     );
+    final choice = status == 'option_match' || status == 'option_wrong';
     final (label, fg, bg, icon) = switch (status) {
-      'final_answer_match' || 'option_match' => (
+      'option_match' => (
+        'Correct.',
+        Ace.good,
+        Ace.goodSoft,
+        Icons.check_circle_rounded,
+      ),
+      'option_wrong' => (
+        'Not quite. The answer and how to get it are below.',
+        Ace.bad,
+        Ace.badSoft,
+        Icons.cancel_rounded,
+      ),
+      'final_answer_match' => (
         'Your final answer matches.',
         Ace.good,
         Ace.goodSoft,
@@ -622,7 +679,7 @@ class _Feedback extends StatelessWidget {
         Ace.warnSoft,
         Icons.help_rounded,
       ),
-      'try_again' || 'option_wrong' => (
+      'try_again' => (
         'Not quite. Compare your working with the solution below.',
         Ace.bad,
         Ace.badSoft,
@@ -658,13 +715,15 @@ class _Feedback extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          review
-              ? 'Your working has gone to your teacher, who awards the method marks.'
-              : 'Method marks come from your teacher; a matching final answer alone does not earn full marks.',
-          style: const TextStyle(color: Ace.inkSoft, fontSize: 13.5),
-        ),
+        if (!choice) ...[
+          const SizedBox(height: 8),
+          Text(
+            review
+                ? 'Your working has gone to your teacher, who awards the method marks.'
+                : 'Method marks come from your teacher; a matching final answer alone does not earn full marks.',
+            style: const TextStyle(color: Ace.inkSoft, fontSize: 13.5),
+          ),
+        ],
         const SizedBox(height: 14),
         if (fb['correct_answer'] != null)
           MathText(

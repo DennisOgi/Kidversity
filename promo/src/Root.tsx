@@ -9,6 +9,8 @@ const tutorials = [
   { id: 'TutorialTeacher', video: 'teacher' },
   { id: 'TutorialParent', video: 'parent' },
   { id: 'TutorialAce', video: 'ace' },
+  { id: 'TutorialAceTeacher', video: 'aceTeacher' },
+  { id: 'TutorialAceStudent', video: 'aceStudent' },
 ];
 
 export const Root: React.FC = () => (

@@ -63,7 +63,7 @@ const BeatVisual: React.FC<{ item: BeatItem; total: number; enter: boolean }> = 
     case 'outro':
       return <Outro step={v.step} />;
     case 'aceIntro':
-      return <AceIntro />;
+      return <AceIntro sub={v.sub} />;
     case 'aceOutro':
       return <AceOutro />;
   }

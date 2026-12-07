@@ -59,7 +59,7 @@ writeFileSync(join(VOICE, 'manifest.json'), JSON.stringify(manifest, null, 1));
 writeFileSync(join(VOICE, 'lines.json'), JSON.stringify(lines, null, 1));
 
 // 3. Captions and the recording script
-const names = { main: 'kidversity-tutorial', student: 'kidversity-for-students', teacher: 'kidversity-for-teachers', parent: 'kidversity-for-parents', ace: 'ace-getting-started' };
+const names = { main: 'kidversity-tutorial', student: 'kidversity-for-students', teacher: 'kidversity-for-teachers', parent: 'kidversity-for-parents', ace: 'ace-getting-started', aceTeacher: 'ace-for-teachers', aceStudent: 'ace-for-students' };
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 let md = `# Recording script for the tutorial videos
 

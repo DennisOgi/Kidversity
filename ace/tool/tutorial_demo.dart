@@ -11,16 +11,23 @@ import 'package:ace_app/screens/home_screen.dart';
 import 'package:ace_app/screens/landing_screen.dart';
 import 'package:ace_app/screens/lesson_screen.dart';
 import 'package:ace_app/screens/sign_in_screen.dart';
+import 'package:ace_app/screens/task_screen.dart';
+import 'package:ace_app/staff/assignment_detail_screen.dart';
+import 'package:ace_app/staff/assignments_screen.dart';
 import 'package:ace_app/staff/marking_screen.dart';
 import 'package:ace_app/staff/overview_screen.dart';
 import 'package:ace_app/staff/people_screen.dart';
 import 'package:ace_app/staff/progress_screen.dart';
+import 'package:ace_app/staff/quiz_builder_screen.dart';
 import 'package:ace_app/theme.dart';
+import 'package:ace_app/widgets/calculator.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class _FakeApi extends AceApi {
+import 'tutorial_demo_work.dart';
+
+class _FakeApi extends AceApi with DemoWork {
   /// Filming the first visit: no school until the learner enters a code.
   static bool newLearner = false;
   static bool joined = false;
@@ -269,6 +276,19 @@ class _FakeApi extends AceApi {
         'max_marks': 2,
         'attempts': 1,
       },
+      {
+        'id': 'q3',
+        'kind': 'multiple_choice',
+        'prompt_markdown': r'What is the gradient of $y=x^3$ at $x=2$?',
+        'options': [
+          {'label': 'A', 'text': '4'},
+          {'label': 'B', 'text': '6'},
+          {'label': 'C', 'text': '8'},
+          {'label': 'D', 'text': '12'},
+        ],
+        'max_marks': 1,
+        'attempts': 0,
+      },
     ],
   };
 
@@ -282,19 +302,29 @@ class _FakeApi extends AceApi {
   }) async => {
     'attempt_id': DateTime.now().toIso8601String(),
     'attempt_no': 2,
-    'final_answer_status': finalAnswer == 12
+    'final_answer_status': option != null
+        ? (option == 'D' ? 'option_match' : 'option_wrong')
+        : finalAnswer == 12
         ? 'final_answer_match'
         : 'try_again',
     'marking_state': (working ?? '').isEmpty
         ? 'final_answer_checked'
         : 'needs_review',
-    'feedback': {
-      'correct_answer': '12.',
-      'worked_solution': [
-        r'$\frac{dy}{dx}=6x^2-6x$.',
-        r'At $x=2$ the gradient is $24-12=12$.',
-      ],
-    },
+    'feedback': option != null
+        ? {
+            'correct_answer': 'D. 12',
+            'worked_solution': [
+              r'$\frac{dy}{dx}=3x^2$.',
+              r'At $x=2$ the gradient is $3(2)^2=12$.',
+            ],
+          }
+        : {
+            'correct_answer': '12.',
+            'worked_solution': [
+              r'$\frac{dy}{dx}=6x^2-6x$.',
+              r'At $x=2$ the gradient is $24-12=12$.',
+            ],
+          },
   };
 
   static final _now = DateTime.now();
@@ -645,6 +675,35 @@ Future<void> main() async {
           userId: s.pathParameters['id']!,
         ),
       ),
+      GoRoute(
+        path: '/staff/assignments',
+        builder: (_, s) => AssignmentsScreen(
+          key: ValueKey(s.uri.query),
+          tab: s.uri.queryParameters['tab'] ?? 'assignments',
+        ),
+      ),
+      GoRoute(
+        path: '/staff/assignments/:id',
+        builder: (_, s) => AssignmentDetailScreen(
+          key: ValueKey(s.pathParameters['id']),
+          assignmentId: s.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: '/staff/quizzes/new',
+        builder: (_, s) => QuizBuilderScreen(
+          key: ValueKey(s.uri.query),
+          channelId: s.uri.queryParameters['channel'],
+          classId: s.uri.queryParameters['class'],
+        ),
+      ),
+      GoRoute(
+        path: '/t/:id',
+        builder: (_, s) => TaskScreen(
+          key: ValueKey(s.pathParameters['id']),
+          assignmentId: s.pathParameters['id']!,
+        ),
+      ),
       GoRoute(path: '/staff/people', builder: (_, _) => const PeopleScreen()),
       GoRoute(path: '/staff/content', builder: (_, _) => const ContentScreen()),
       GoRoute(
@@ -663,9 +722,11 @@ Future<void> main() async {
       ),
       GoRoute(
         path: '/l/:id',
-        builder: (_, s) => LessonScreen(
-          key: ValueKey(s.pathParameters['id']),
-          lessonId: s.pathParameters['id']!,
+        builder: (_, s) => CalculatorHost(
+          child: LessonScreen(
+            key: ValueKey(s.pathParameters['id']),
+            lessonId: s.pathParameters['id']!,
+          ),
         ),
       ),
     ],

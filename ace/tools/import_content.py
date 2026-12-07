@@ -39,18 +39,179 @@ def digest(record: dict) -> str:
     return hashlib.sha256(json.dumps(record, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
+def is_v2(pkg: Path) -> bool:
+    """Content load v2026.12+: topics split into subtopics, one question file
+    keyed by 'question'/'answer', several channels per question."""
+    return "subtopics" in load(pkg, "curriculum.json")
+
+
 def validate(pkg: Path) -> None:
     tool = pkg / "tools" / "validate_import.py"
     if not tool.exists():
         sys.exit(f"Missing validator: {tool}")
-    # -I: isolated mode, so nothing in the package folder is imported implicitly.
-    result = subprocess.run([sys.executable, "-I", str(tool)], cwd=pkg, capture_output=True, text=True)
-    if result.returncode != 0 or '"validation": "passed"' not in result.stdout:
+    if is_v2(pkg):
+        # The v2 validator imports its sibling tools/ace_api.py (read before
+        # use: standard library only, reads the package's JSON). -E -s keep
+        # the environment and user site-packages out; the script's own folder
+        # stays on the path so that sibling import works.
+        cmd, ok = [sys.executable, "-E", "-s", str(tool)], "PASS:"
+    else:
+        # -I: isolated mode, so nothing in the package folder is imported implicitly.
+        cmd, ok = [sys.executable, "-I", str(tool)], '"validation": "passed"'
+    result = subprocess.run(cmd, cwd=pkg, capture_output=True, text=True, encoding="utf-8")
+    if result.returncode != 0 or ok not in result.stdout:
         sys.exit("Package validation failed:\n" + result.stdout + result.stderr)
-    print("validator:", result.stdout.strip().splitlines()[-1], file=sys.stderr)
+    print("validator:", result.stdout.strip().splitlines()[0], file=sys.stderr)
+
+
+# v2 adapter ---------------------------------------------------------------------
+#
+# The v2 package names its own channels, topics and profiles. ACE already has
+# those (from the starter package), so the adapter maps onto them instead of
+# creating parallel copies:
+#   channels  math-as -> as-mathematics, physics-a2 -> a2-physics, ...
+#   topics    M1.1 -> 9709-1.1, P07 -> 9702-7, P26/P27 -> practical topics
+# A question in both the AS and A2 Mathematics channels (Papers 4 and 5) is
+# stored once, in the AS channel: A2 classes reach it through their AS
+# prerequisites, so shared items are not counted twice.
+# Each lesson's worked example is also in the package as variant 1 of its
+# family. Those records are left out: they would hand students a question
+# whose full solution is on the lesson page.
+
+PROFILE_BY_CODE = {"9709": "cie-9709-2026-2027", "9702": "cie-9702-2025-2027"}
+PRACTICAL_TOPICS = {"P26": "9702-practical-3", "P27": "9702-practical-5"}
+
+
+def v2_channel(ids: list[str]) -> str:
+    first = sorted(ids, key=lambda c: (not c.endswith("-as"), c))[0]
+    subject, stage = first.split("-")
+    return f"{stage}-{'mathematics' if subject == 'math' else 'physics'}"
+
+
+def v2_topic(topic: dict) -> str:
+    if topic["id"] in PRACTICAL_TOPICS:
+        return PRACTICAL_TOPICS[topic["id"]]
+    ref = topic["syllabus_ref"]
+    return f"{topic['syllabus_code']}-{int(ref) if topic['syllabus_code'] == '9702' else ref}"
+
+
+def v2_version(text: str) -> int:
+    """'2026.12.1' -> 20261201: an int that grows with each release."""
+    y, m, n = (int(x) for x in str(text).split("."))
+    if not (1 <= m <= 12 and 0 <= n < 100):
+        sys.exit(f"Unexpected content_version: {text}")
+    return y * 10000 + m * 100 + n
+
+
+def v2_status(status: str) -> str:
+    return status if status in {"draft", "technical_check", "subject_review", "approved", "published", "archived"} else "draft"
+
+
+def build_v2(pkg: Path, pilot_school: str | None) -> tuple[str, dict]:
+    manifest = load(pkg, "manifest.json")
+    curriculum = load(pkg, "curriculum.json")
+    lessons = load(pkg, "lessons.json")
+    questions = load(pkg, "questions_private.json")
+    topics = {t["id"]: t for t in curriculum["topics"]}
+    subjects = {"Mathematics": "9709", "Physics": "9702"}
+
+    subtopic_rows = []
+    for i, s in enumerate(curriculum["subtopics"]):
+        subtopic_rows.append({
+            "id": s["id"], "topic_id": v2_topic(topics[s["topic_id"]]), "title": s["title"],
+            "paper_components": [str(p) for p in s.get("papers", [])], "sort_order": i,
+        })
+
+    lesson_of: dict[str, str] = {}
+    question_order: dict[str, int] = {}
+    out_lessons = []
+    per_channel: dict[str, int] = {}
+    for lesson in lessons:
+        channel = v2_channel(lesson["channel_ids"])
+        topic = topics[lesson["topic_id"]]
+        n = per_channel.get(channel, 0)
+        per_channel[channel] = n + 1
+        example = lesson.get("worked_example") or {}
+        for i, qid in enumerate(lesson.get("question_ids", [])):
+            lesson_of[qid] = lesson["id"]
+            question_order[qid] = i
+        out_lessons.append({
+            "id": lesson["id"], "channel_id": channel,
+            "profile_id": PROFILE_BY_CODE[topic["syllabus_code"]],
+            "topic_id": v2_topic(topic), "subtopic_id": lesson["subtopic_id"],
+            "stage": channel.split("-")[0].upper(), "title": lesson["title"], "minutes": None,
+            "objectives": [lesson["learning_objective"]] if lesson.get("learning_objective") else [],
+            "prerequisites": [], "explanation_markdown": lesson.get("explanation", ""),
+            "worked_example": {
+                "prompt": example.get("question", ""),
+                "steps": [s for s in str(example.get("solution", "")).split("\n") if s.strip()],
+                "answer": example.get("answer"),
+            } if example else None,
+            "common_errors": [], "exit_check": None,
+            "provenance": "ACE original (content load " + str(manifest.get("version")) + ")",
+            "official_endorsement": False, "alignment_status": None,
+            "content_version": v2_version(lesson["content_version"]),
+            "review_status": v2_status(lesson.get("review_status", "draft")),
+            "reviewer": None, "reviewed_on": None, "sort_order": n,
+            "snapshot_hash": digest(lesson),
+        })
+
+    out_questions = []
+    skipped = 0
+    for q in questions:
+        if q["id"] not in lesson_of:
+            skipped += 1  # the lesson's worked example; see the note above
+            continue
+        channel = v2_channel(q["channel_ids"])
+        mc = q["format"] == "multiple_choice"
+        letters = [chr(65 + i) for i in range(len(q.get("options") or []))]
+        correct = letters[q["correct_option"]] if mc else None
+        out_questions.append({
+            "id": q["id"], "lesson_id": lesson_of[q["id"]], "channel_id": channel,
+            "profile_id": PROFILE_BY_CODE[subjects[q["subject"]]],
+            "topic_id": v2_topic(topics[q["topic_id"]]), "subtopic_id": q["subtopic_id"],
+            "stage": channel.split("-")[0].upper(),
+            "kind": "multiple_choice" if mc else "constructed_response",
+            "prompt_markdown": q["question"],
+            "parts": [{"label": "a", "prompt_markdown": None, "marks": q["marks"]}],
+            "options": [{"label": l, "text": t} for l, t in zip(letters, q["options"])] if mc else None,
+            "max_marks": q["marks"], "answer_unit": None, "difficulty": q.get("difficulty"),
+            "provenance": q.get("source") or "ACE original", "is_past_paper": False,
+            "exam_mode_response": None if mc else "written_worked_response",
+            "workings_required_for_exam_mode": not mc,
+            "content_version": v2_version(q["content_version"]),
+            "review_status": v2_status(q.get("review_status", "draft")),
+            "reviewer": None, "reviewed_on": None,
+            "sort_order": question_order[q["id"]],
+            "paper": str(q["paper"]), "family_id": q.get("family_id"), "variant": q.get("variant"),
+            "key": {
+                "answer_markdown": f"{correct}. {q['answer']}" if mc else q["answer"],
+                "worked_solution": [s for s in str(q.get("worked_solution", "")).split("\n") if s.strip()],
+                "rubric": [{"criterion": g["criterion"], "marks": g["mark"]} for g in q.get("marking_guidance", [])],
+                "numeric_answer": None,
+                "correct_option": correct,
+                "grading": "option_auto" if mc else "teacher_marked",
+            },
+            "snapshot_hash": digest(q),
+        })
+
+    payload = {
+        "package": "ACE content load", "version": str(manifest.get("version", "unknown")),
+        "sources": [], "profiles": [], "topics": [], "routes": [], "channels": [], "resources": [],
+        "subtopics": subtopic_rows, "lessons": out_lessons, "questions": out_questions,
+        "pilot_school": pilot_school,
+    }
+    body = json.dumps(payload, ensure_ascii=False)
+    if "$pkg$" in body:
+        sys.exit("Package text contains the SQL quote marker $pkg$; refusing.")
+    counts = {k: len(v) for k, v in payload.items() if isinstance(v, list)}
+    counts["worked_examples_left_out"] = skipped
+    return SQL_V2.replace("__PAYLOAD__", body), counts
 
 
 def build(pkg: Path, pilot_school: str | None) -> tuple[str, dict]:
+    if is_v2(pkg):
+        return build_v2(pkg, pilot_school)
     manifest = load(pkg, "manifest.json")
     sources = load(pkg, "sources.json")
     curriculum = load(pkg, "curriculum.json")
@@ -117,6 +278,9 @@ SQL = (
     "-- Generated by ace/tools/import_content.py. Idempotent; safe to re-run.\n"
     "SELECT private.ace_import_package($pkg$__PAYLOAD__$pkg$::jsonb);\n"
 )
+# v2 packages also carry subtopics, papers and question families
+# (migration 20261207120000_ace_subtopics.sql).
+SQL_V2 = SQL.replace("private.ace_import_package(", "private.ace_import_package_v2(")
 
 
 def main() -> None:
@@ -147,7 +311,8 @@ def write_chunks(sql: str, out_dir: Path) -> None:
     base = {k: v for k, v in payload.items() if not isinstance(v, list)}
     pieces = [("00_reference", {**empty, **base, **{k: payload[k] for k in
               ("sources", "profiles", "routes", "channels", "resources")}}),
-              ("01_topics", {**empty, **base, "pilot_school": None, "topics": payload["topics"]})]
+              ("01_topics", {**empty, **base, "pilot_school": None, "topics": payload["topics"],
+                             "subtopics": payload.get("subtopics", [])})]
     for i, lesson in enumerate(payload["lessons"], start=2):
         qs = [q for q in payload["questions"] if q.get("lesson_id") == lesson["id"]]
         pieces.append((f"{i:02d}_{lesson['id']}", {**empty, **base, "pilot_school": None,

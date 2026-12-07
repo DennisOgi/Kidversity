@@ -162,9 +162,11 @@ class AceApi {
     bool hideAssigned = false,
     int limit = 50,
     int offset = 0,
+    List<String>? subtopics,
   }) => _rpc('ace_question_bank', {
     'p_channel': channelId,
     'p_topics': topics,
+    'p_subtopics': subtopics,
     'p_kinds': kinds,
     'p_difficulty': difficulty,
     'p_source': source,

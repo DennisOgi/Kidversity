@@ -44,7 +44,8 @@ class _QuizBuilderScreenState extends State<QuizBuilderScreen> {
   late String? _classId = widget.classId;
   List<Map<String, dynamic>> _classes = const [];
   List<Map<String, dynamic>> _topics = const [];
-  final Set<String> _selected = {};
+  final Set<String> _selected = {}; // whole topics
+  final Set<String> _subs = {}; // subtopics of topics narrowed to some
   Set<String> _covered = {};
   final Set<String> _kinds = {};
   String _source = 'all';
@@ -125,6 +126,7 @@ class _QuizBuilderScreenState extends State<QuizBuilderScreen> {
   Future<void> _loadTopics() async {
     _topics = await AceApi.instance.bankTopics(_channel!);
     _selected.clear();
+    _subs.clear();
     _covered = {};
     if (_classId != null) {
       final cls = _classes.where((c) => c['id'] == _classId);
@@ -173,6 +175,7 @@ class _QuizBuilderScreenState extends State<QuizBuilderScreen> {
     setState(() => _classId = id);
     try {
       _selected.clear();
+      _subs.clear();
       _covered = {};
       if (id != null) {
         final detail = await AceApi.instance.classDetail(id);
@@ -226,7 +229,8 @@ class _QuizBuilderScreenState extends State<QuizBuilderScreen> {
     try {
       final r = await AceApi.instance.questionBank(
         channelId: _channel!,
-        topics: _selected.isEmpty ? null : _selected.toList(),
+        topics: _selected.isEmpty && _subs.isEmpty ? null : _selected.toList(),
+        subtopics: _subs.isEmpty ? null : _subs.toList(),
         kinds: _kinds.isEmpty ? null : _kinds.toList(),
         source: _source,
         search: _search.text.trim().isEmpty ? null : _search.text.trim(),
@@ -253,6 +257,61 @@ class _QuizBuilderScreenState extends State<QuizBuilderScreen> {
   }
 
   bool _inQuiz(String id) => _items.any((i) => i['id'] == id);
+
+  static List<String> _subIds(Map<String, dynamic> topic) => [
+    for (final s in (topic['subtopics'] as List? ?? const []))
+      (s as Map)['id'] as String,
+  ];
+
+  Map<String, dynamic>? _topic(String id) =>
+      _topics.where((t) => t['id'] == id).firstOrNull;
+
+  /// Select or clear whole topics (dropping any narrowing to subtopics).
+  void _setTopics(Iterable<String> ids, bool on) {
+    setState(() {
+      for (final id in ids) {
+        final t = _topic(id);
+        if (t != null) _subs.removeAll(_subIds(t));
+        on ? _selected.add(id) : _selected.remove(id);
+      }
+    });
+    _queryLater();
+  }
+
+  /// Tick or untick one subtopic. Ticking every subtopic of a topic selects
+  /// the whole topic; unticking one from a whole topic narrows it.
+  void _toggleSub(Map<String, dynamic> topic, String subId) {
+    final tid = topic['id'] as String;
+    final all = _subIds(topic);
+    setState(() {
+      if (_selected.contains(tid)) {
+        _selected.remove(tid);
+        _subs.addAll(all.where((s) => s != subId));
+      } else if (_subs.contains(subId)) {
+        _subs.remove(subId);
+      } else {
+        _subs.add(subId);
+        if (all.every(_subs.contains)) {
+          _subs.removeAll(all);
+          _selected.add(tid);
+        }
+      }
+    });
+    _queryLater();
+  }
+
+  String _scopeText() {
+    if (_selected.isEmpty && _subs.isEmpty) {
+      return 'All topics. Tick topics or subtopics to narrow the bank.';
+    }
+    final narrowed = {
+      for (final t in _topics)
+        if (_subIds(t).any(_subs.contains)) t['id'],
+    }.length;
+    final n = _selected.length + narrowed;
+    return '$n topic${n == 1 ? '' : 's'} selected'
+        '${narrowed == 0 ? '' : ', ${narrowed == n ? (n == 1 ? 'narrowed' : 'all narrowed') : '$narrowed narrowed'} to subtopics'}.';
+  }
 
   void _toggle(Map<String, dynamic> q) => setState(() {
     final id = q['id'] as String;
@@ -403,9 +462,9 @@ class _QuizBuilderScreenState extends State<QuizBuilderScreen> {
                       value: 0,
                       icon: const Icon(Icons.account_tree_rounded, size: 18),
                       label: Text(
-                        _selected.isEmpty
+                        _selected.isEmpty && _subs.isEmpty
                             ? 'Topics'
-                            : 'Topics (${_selected.length})',
+                            : 'Topics (${_selected.length + _subs.length})',
                       ),
                     ),
                     ButtonSegment(
@@ -529,10 +588,13 @@ class _QuizBuilderScreenState extends State<QuizBuilderScreen> {
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                 ),
               ),
-              if (_selected.isNotEmpty)
+              if (_selected.isNotEmpty || _subs.isNotEmpty)
                 TextButton(
                   onPressed: () {
-                    setState(_selected.clear);
+                    setState(() {
+                      _selected.clear();
+                      _subs.clear();
+                    });
                     _query();
                   },
                   child: const Text('Clear'),
@@ -540,9 +602,7 @@ class _QuizBuilderScreenState extends State<QuizBuilderScreen> {
             ],
           ),
           Text(
-            _selected.isEmpty
-                ? 'All topics. Tick topics to narrow the bank.'
-                : '${_selected.length} topic${_selected.length == 1 ? '' : 's'} selected.',
+            _scopeText(),
             style: const TextStyle(color: Ace.inkSoft, fontSize: 12.5),
           ),
           const SizedBox(height: 6),
@@ -551,16 +611,17 @@ class _QuizBuilderScreenState extends State<QuizBuilderScreen> {
               title: _groupLabel(e.key, subject),
               topics: e.value,
               selected: _selected,
+              subs: _subs,
               covered: _covered,
               initiallyExpanded:
                   groups.length <= 2 ||
-                  e.value.any((t) => _selected.contains(t['id'])),
-              onChanged: (ids, on) {
-                setState(
-                  () => on ? _selected.addAll(ids) : _selected.removeAll(ids),
-                );
-                _queryLater();
-              },
+                  e.value.any(
+                    (t) =>
+                        _selected.contains(t['id']) ||
+                        _subIds(t).any(_subs.contains),
+                  ),
+              onChanged: _setTopics,
+              onSub: _toggleSub,
             ),
         ],
       ),
@@ -713,6 +774,7 @@ class _QuizBuilderScreenState extends State<QuizBuilderScreen> {
     final emptyView = _EmptyBank(
       filtered:
           _selected.isNotEmpty ||
+          _subs.isNotEmpty ||
           _kinds.isNotEmpty ||
           _search.text.isNotEmpty ||
           _hideAssigned ||
@@ -945,23 +1007,39 @@ class _TopicGroup extends StatelessWidget {
   final String title;
   final List<Map<String, dynamic>> topics;
   final Set<String> selected;
+  final Set<String> subs;
   final Set<String> covered;
   final bool initiallyExpanded;
   final void Function(Iterable<String> ids, bool on) onChanged;
+  final void Function(Map<String, dynamic> topic, String subId) onSub;
 
   const _TopicGroup({
     required this.title,
     required this.topics,
     required this.selected,
+    required this.subs,
     required this.covered,
     required this.initiallyExpanded,
     required this.onChanged,
+    required this.onSub,
   });
+
+  static List<Map<String, dynamic>> _subtopics(Map<String, dynamic> t) => [
+    for (final s in (t['subtopics'] as List? ?? const []))
+      Map<String, dynamic>.from(s as Map),
+  ];
+
+  /// true: whole topic; null: narrowed to some subtopics; false: not picked.
+  bool? _state(Map<String, dynamic> t) {
+    if (selected.contains(t['id'])) return true;
+    return _subtopics(t).any((s) => subs.contains(s['id'])) ? null : false;
+  }
 
   @override
   Widget build(BuildContext context) {
     final ids = [for (final t in topics) t['id'] as String];
     final n = ids.where(selected.contains).length;
+    final partial = topics.any((t) => _state(t) == null);
     final total = topics.fold<int>(
       0,
       (s, t) => s + ((t['questions'] as num?)?.toInt() ?? 0),
@@ -969,12 +1047,13 @@ class _TopicGroup extends StatelessWidget {
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
+        key: PageStorageKey('group-$title'),
         initiallyExpanded: initiallyExpanded,
         tilePadding: EdgeInsets.zero,
         childrenPadding: const EdgeInsets.only(left: 12),
         leading: Checkbox(
           tristate: true,
-          value: n == 0 ? false : (n == ids.length ? true : null),
+          value: n == ids.length ? true : (n == 0 && !partial ? false : null),
           onChanged: (_) => onChanged(ids, n != ids.length),
         ),
         title: Text(
@@ -987,66 +1066,129 @@ class _TopicGroup extends StatelessWidget {
         ),
         children: [
           for (final t in topics)
-            InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () =>
-                  onChanged([t['id'] as String], !selected.contains(t['id'])),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(
+            _subtopics(t).isEmpty
+                ? _topicRow(t, null)
+                : ExpansionTile(
+                    key: PageStorageKey('topic-${t['id']}'),
+                    initiallyExpanded: _state(t) == null,
+                    tilePadding: EdgeInsets.zero,
+                    dense: true,
+                    visualDensity: VisualDensity.compact,
+                    minTileHeight: 0,
+                    childrenPadding: const EdgeInsets.only(left: 30),
+                    title: _topicRow(t, _subtopics(t).length),
+                    children: [
+                      for (final sub in _subtopics(t)) _subRow(t, sub),
+                    ],
+                  ),
+        ],
+      ),
+    );
+  }
+
+  Widget _topicRow(Map<String, dynamic> t, int? subCount) {
+    final state = _state(t);
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: subCount == null
+          ? () => onChanged([t['id'] as String], state != true)
+          : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          children: [
+            Checkbox(
+              visualDensity: VisualDensity.compact,
+              tristate: true,
+              value: state,
+              onChanged: (_) => onChanged([t['id'] as String], state != true),
+            ),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
                   children: [
-                    Checkbox(
-                      visualDensity: VisualDensity.compact,
-                      value: selected.contains(t['id']),
-                      onChanged: (v) =>
-                          onChanged([t['id'] as String], v == true),
-                    ),
-                    Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '${t['ref']}  ',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: Ace.navy,
-                              ),
-                            ),
-                            TextSpan(text: t['title'] as String? ?? ''),
-                          ],
-                        ),
-                        style: const TextStyle(fontSize: 13.5),
+                    TextSpan(
+                      text: '${t['ref']}  ',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: Ace.navy,
                       ),
                     ),
-                    if (covered.contains(t['id']))
-                      const Padding(
-                        padding: EdgeInsets.only(left: 4),
-                        child: Tooltip(
-                          message: 'Covered by this class',
-                          child: Icon(
-                            Icons.check_circle_rounded,
-                            size: 15,
-                            color: Ace.good,
-                          ),
+                    TextSpan(text: t['title'] as String? ?? ''),
+                    if (subCount != null)
+                      TextSpan(
+                        text: '  · $subCount subtopics',
+                        style: const TextStyle(
+                          color: Ace.inkSoft,
+                          fontSize: 12,
                         ),
                       ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${t['questions'] ?? 0}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: (t['questions'] as num? ?? 0) == 0
-                            ? Ace.line
-                            : Ace.inkSoft,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
                   ],
                 ),
+                style: const TextStyle(fontSize: 13.5),
               ),
             ),
+            if (covered.contains(t['id']))
+              const Padding(
+                padding: EdgeInsets.only(left: 4),
+                child: Tooltip(
+                  message: 'Covered by this class',
+                  child: Icon(
+                    Icons.check_circle_rounded,
+                    size: 15,
+                    color: Ace.good,
+                  ),
+                ),
+              ),
+            const SizedBox(width: 6),
+            _Count(t['questions']),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _subRow(Map<String, dynamic> t, Map<String, dynamic> sub) {
+    final on = selected.contains(t['id']) || subs.contains(sub['id']);
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => onSub(t, sub['id'] as String),
+      child: Row(
+        children: [
+          Checkbox(
+            visualDensity: VisualDensity.compact,
+            value: on,
+            onChanged: (_) => onSub(t, sub['id'] as String),
+          ),
+          Expanded(
+            child: Text(
+              sub['title'] as String? ?? '',
+              style: const TextStyle(fontSize: 13),
+            ),
+          ),
+          const SizedBox(width: 6),
+          _Count(sub['questions']),
+          const SizedBox(width: 4),
         ],
+      ),
+    );
+  }
+}
+
+class _Count extends StatelessWidget {
+  final Object? n;
+
+  const _Count(this.n);
+
+  @override
+  Widget build(BuildContext context) {
+    final v = (n as num?)?.toInt() ?? 0;
+    return Text(
+      '$v',
+      style: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        color: v == 0 ? Ace.line : Ace.inkSoft,
       ),
     );
   }
@@ -1113,9 +1255,11 @@ class _BankRow extends StatelessWidget {
                     children: [
                       if (q['topic_ref'] != null)
                         Tag(
-                          '${q['topic_ref']} ${q['topic_title'] ?? ''}',
+                          '${q['topic_ref']} '
+                          '${q['subtopic_title'] ?? q['topic_title'] ?? ''}',
                           color: Ace.navy,
                         ),
+                      if (q['paper'] != null) Tag('Paper ${q['paper']}'),
                       Tag(
                         kindLabel(q['kind'] as String?),
                         icon: kindIcon(q['kind'] as String?),

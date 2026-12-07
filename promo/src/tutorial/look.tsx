@@ -588,7 +588,7 @@ const AceTagline: React.FC<{ t: number; size: number }> = ({ t, size }) => (
   </div>
 );
 
-export const AceIntro: React.FC = () => {
+export const AceIntro: React.FC<{ sub?: string }> = ({ sub }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f, fps, config: { damping: 14, mass: 0.8 } });
@@ -605,6 +605,11 @@ export const AceIntro: React.FC = () => {
         <div style={{ fontFamily: body, fontSize: 30, color: 'rgba(255,255,255,0.75)', marginTop: 22, opacity: tag }}>
           Cambridge International AS & A Level · Mathematics and Physics
         </div>
+        {sub && (
+          <div style={{ fontFamily: heading, fontWeight: 800, fontSize: 40, color: '#0B1F3A', background: aceAmber, padding: '12px 36px', borderRadius: 999, marginTop: 40, opacity: tag }}>
+            {sub}
+          </div>
+        )}
       </AbsoluteFill>
     </Stage>
   );

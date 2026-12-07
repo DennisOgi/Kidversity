@@ -10,6 +10,7 @@ import '../data/options.dart';
 import '../data/when.dart';
 import '../theme.dart';
 import '../widgets/calculator.dart';
+import '../widgets/choice_tile.dart';
 import '../widgets/effects.dart';
 import '../widgets/math_text.dart';
 import '../widgets/page.dart';
@@ -827,7 +828,7 @@ class _SittingState extends State<_Sitting> {
                       const SizedBox(height: 20),
                       if (choices.isNotEmpty)
                         for (final c in choices)
-                          _ChoiceTile(
+                          ChoiceTile(
                             choice: c,
                             selected: a.option == c.label,
                             onTap: () {
@@ -994,69 +995,6 @@ class _NavDot extends StatelessWidget {
                   color: answered ? Colors.white : Ace.ink,
                 ),
               ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ChoiceTile extends StatelessWidget {
-  final Choice choice;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _ChoiceTile({
-    required this.choice,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: selected ? Ace.mathsSoft : Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: selected ? Ace.maths : Ace.line,
-            width: selected ? 2 : 1.5,
-          ),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: selected ? Ace.maths : Ace.paper,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    choice.label,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: selected ? Colors.white : Ace.ink,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: MathText(
-                    choice.text,
-                    style: const TextStyle(fontSize: 16),
-                  ),
-                ),
-              ],
             ),
           ),
         ),

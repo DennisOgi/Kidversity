@@ -45,17 +45,17 @@ class AssignmentsScreen extends StatelessWidget {
                 ButtonSegment(
                   value: 'assignments',
                   icon: Icon(Icons.assignment_rounded, size: 18),
-                  label: Text('Set work'),
+                  label: Text('Set work', softWrap: false),
                 ),
                 ButtonSegment(
                   value: 'quizzes',
                   icon: Icon(Icons.quiz_rounded, size: 18),
-                  label: Text('Quizzes'),
+                  label: Text('Quizzes', softWrap: false),
                 ),
                 ButtonSegment(
                   value: 'classes',
                   icon: Icon(Icons.groups_rounded, size: 18),
-                  label: Text('Classes'),
+                  label: Text('Classes', softWrap: false),
                 ),
               ],
               selected: {current},

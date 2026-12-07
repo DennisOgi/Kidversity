@@ -199,9 +199,28 @@ class _ChannelScreenState extends State<ChannelScreen> {
                   style: TextStyle(color: Ace.inkSoft),
                 ),
               ),
-            for (final (i, l) in lessons.indexed)
+            for (final (i, l) in lessons.indexed) ...[
+              // A heading each time the syllabus topic changes, so a long
+              // path reads as topics with their lessons underneath.
+              if (l['topic'] != null &&
+                  (i == 0 || lessons[i - 1]['topic'] != l['topic']))
+                Padding(
+                  padding: EdgeInsets.only(top: i == 0 ? 0 : 10, bottom: 2),
+                  child: Text(
+                    [
+                      if (l['topic_ref'] != null) l['topic_ref'],
+                      l['topic'],
+                    ].join('  ').toUpperCase(),
+                    style: TextStyle(
+                      color: color,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.1,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ),
               Reveal(
-                delay: Duration(milliseconds: 90 * i),
+                delay: Duration(milliseconds: 90 * (i < 8 ? i : 8)),
                 child: _PathStep(
                   index: i,
                   last: i == lessons.length - 1,
@@ -209,6 +228,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
                   color: color,
                 ),
               ),
+            ],
           ],
         );
       },
